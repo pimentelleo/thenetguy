@@ -1,0 +1,130 @@
+<UserControl x:Class="TheNetGuy.App.Views.WifiScannerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:svc="clr-namespace:TheNetGuy.App.Services"
+             xmlns:ctrl="clr-namespace:TheNetGuy.App.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="215" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="{Binding [Nav_Wifi], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedLabelStyle}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Border Style="{StaticResource CompactCardStyle}" Padding="10,5" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding [Lbl_RecommendedCh], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding RecommendedChannelText}" FontWeight="SemiBold" Foreground="#22C55E" FontSize="12" />
+                    </StackPanel>
+                </Border>
+                <ui:Button Command="{Binding ExportCommand}" Appearance="Secondary" Content="{Binding [Btn_Export], Source={x:Static svc:LocalizationService.Instance}}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
+            <WrapPanel VerticalAlignment="Center">
+                <ComboBox Width="110" ItemsSource="{Binding Bands}" SelectedItem="{Binding SelectedBand}" Margin="0,0,10,0" />
+                <ui:Button Command="{Binding RescanCommand}" Appearance="Primary" Margin="0,0,10,0"
+                           IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBool}}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Wifi124" FontSize="15" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding [Btn_Scan], Source={x:Static svc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                </ui:Button>
+                <CheckBox IsChecked="{Binding AutoRefresh}" Content="Auto Refresh (6s)" VerticalAlignment="Center" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Actionable Warning / Radio / Permission Banner -->
+        <Border Grid.Row="2"
+                Visibility="{Binding HasWarningBanner, Converter={StaticResource BoolToVis}}"
+                Background="#28F59E0B"
+                BorderBrush="#F59E0B"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,10"
+                Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding WarningTitle}" FontWeight="SemiBold" FontSize="13.5" Foreground="#F59E0B" />
+                    <TextBlock Text="{Binding WarningDetail}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Command="{Binding EnableWifiRadioCommand}"
+                               Visibility="{Binding CanEnableWifiRadio, Converter={StaticResource BoolToVis}}"
+                               Appearance="Primary" Margin="0,0,6,0" Content="Ligar Wi-Fi / Enable Wi-Fi" />
+                    <ui:Button Command="{Binding OpenLocationSettingsCommand}"
+                               Visibility="{Binding ShowLocationSettingsButton, Converter={StaticResource BoolToVis}}"
+                               Appearance="Primary" Margin="0,0,6,0" Content="Config. Localização / Location" />
+                    <ui:Button Command="{Binding OpenWifiSettingsCommand}"
+                               Appearance="Secondary" Content="Config. Wi-Fi" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Dual Charts: Channel Overlap Graph + Signal Over Time -->
+        <Grid Grid.Row="3" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.45*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CompactCardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{Binding [Lbl_ChannelGraph], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,4" />
+                    <ctrl:WifiChannelChartControl Grid.Row="1" AccessPoints="{Binding ChartAccessPoints}" Band="{Binding SelectedBand}" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource CompactCardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{Binding [Lbl_SignalHistory], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,4" />
+                    <ctrl:LiveLineChartControl Grid.Row="1"
+                                               PrimaryValues="{Binding SelectedApSignalHistory}"
+                                               PrimaryColor="#22C55E"
+                                               PrimaryLabel="{Binding TrackedApLabel}"
+                                               UnitSuffix="dBm"
+                                               FixedMinY="-100"
+                                               FixedMaxY="-20" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- AP Table -->
+        <DataGrid Grid.Row="4" ItemsSource="{Binding AccessPoints}" SelectedItem="{Binding SelectedAp}" Style="{StaticResource CleanDataGridStyle}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="SSID" Binding="{Binding DisplaySsid}" Width="160" />
+                <DataGridTextColumn Header="BSSID (MAC)" Binding="{Binding Bssid}" Width="135" />
+                <DataGridTextColumn Header="RSSI (dBm)" Binding="{Binding RssiDbm}" Width="82" />
+                <DataGridTextColumn Header="Signal %" Binding="{Binding SignalQuality, StringFormat={}{0}%}" Width="70" />
+                <DataGridTextColumn Header="Ch" Binding="{Binding Channel}" Width="48" />
+                <DataGridTextColumn Header="Band" Binding="{Binding Band}" Width="68" />
+                <DataGridTextColumn Header="Width" Binding="{Binding ChannelWidthMhz, StringFormat={}{0} MHz}" Width="68" />
+                <DataGridTextColumn Header="PHY" Binding="{Binding PhyType}" Width="130" />
+                <DataGridTextColumn Header="Security" Binding="{Binding Security}" Width="150" />
+                <DataGridTextColumn Header="Vendor (OUI)" Binding="{Binding Vendor}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

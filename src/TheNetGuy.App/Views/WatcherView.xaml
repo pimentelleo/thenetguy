@@ -1,0 +1,173 @@
+<UserControl x:Class="TheNetGuy.App.Views.WatcherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:svc="clr-namespace:TheNetGuy.App.Services"
+             xmlns:ctrl="clr-namespace:TheNetGuy.App.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="180" />
+        </Grid.RowDefinitions>
+
+        <!-- Header & Controls -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding [Nav_Watcher], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" Margin="0,0,16,0" />
+                <Border Background="#2222C55E" CornerRadius="12" Padding="10,3" Margin="0,0,6,0" VerticalAlignment="Center">
+                    <TextBlock Foreground="#22C55E" FontWeight="SemiBold" FontSize="12">
+                        <Run Text="● " /><Run Text="{Binding OnlineCount, Mode=OneWay}" /><Run Text=" Online" />
+                    </TextBlock>
+                </Border>
+                <Border Background="#22EF4444" CornerRadius="12" Padding="10,3" VerticalAlignment="Center">
+                    <TextBlock Foreground="#EF4444" FontWeight="SemiBold" FontSize="12">
+                        <Run Text="● " /><Run Text="{Binding OfflineCount, Mode=OneWay}" /><Run Text=" Offline" />
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <ui:Button Command="{Binding CheckAllNowCommand}" Appearance="Secondary" Margin="0,0,6,0">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="15" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding [Btn_CheckNow], Source={x:Static svc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                </ui:Button>
+                <ui:Button Command="{Binding ToggleRunningCommand}" Appearance="Primary">
+                    <TextBlock>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding [Btn_Resume], Source={x:Static svc:LocalizationService.Instance}}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsWatcherRunning}" Value="True">
+                                        <Setter Property="Text" Value="{Binding [Btn_Pause], Source={x:Static svc:LocalizationService.Instance}}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </ui:Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Add Target Bar -->
+        <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
+            <WrapPanel VerticalAlignment="Center">
+                <ui:TextBox Width="150" Margin="0,0,8,0" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Name (e.g. Router)" />
+                <ui:TextBox Width="220" Margin="0,0,8,0" Text="{Binding NewHost, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Host / IP / https://..." />
+                <ComboBox Width="90" Margin="0,0,8,0" ItemsSource="{Binding CheckTypes}" SelectedItem="{Binding SelectedCheckType}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <TextBlock Text="Port/HTTP:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <ui:TextBox Width="64" Text="{Binding NewPort, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <TextBlock Text="Int (s):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <ui:TextBox Width="56" Text="{Binding NewIntervalSeconds, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <ui:Button Command="{Binding AddTargetCommand}" Appearance="Primary">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Add24" FontSize="15" Margin="0,0,5,0" />
+                        <TextBlock Text="{Binding [Btn_Add], Source={x:Static svc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                </ui:Button>
+            </WrapPanel>
+        </Border>
+
+        <!-- Watched Resources List -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
+            <ItemsControl ItemsSource="{Binding Targets}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CompactCardStyle}" Margin="0,0,0,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="95" />
+                                    <ColumnDefinition Width="85" />
+                                    <ColumnDefinition Width="75" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Ellipse Grid.Column="0" Width="10" Height="10"
+                                         Fill="{Binding State, Converter={StaticResource WatcherStateToBrush}}"
+                                         VerticalAlignment="Center" HorizontalAlignment="Left" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Host}" Style="{StaticResource MutedLabelStyle}" FontFamily="Consolas" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding TypeBadge}" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBlock Style="{StaticResource MutedLabelStyle}">
+                                        <Run Text="Every " /><Run Text="{Binding IntervalSeconds, Mode=OneWay}" /><Run Text="s" />
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding LatencyText}" FontFamily="Consolas" FontWeight="SemiBold" Foreground="#0EA5E9" />
+                                    <TextBlock Text="{Binding LastCheckText}" Style="{StaticResource MutedLabelStyle}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding UptimeText}" FontWeight="Bold" FontSize="13" />
+                                    <TextBlock Text="Uptime" Style="{StaticResource MutedLabelStyle}" />
+                                </StackPanel>
+
+                                <ctrl:UptimeStripControl Grid.Column="5" Height="22" Margin="8,0,12,0"
+                                                         VerticalAlignment="Center"
+                                                         History="{Binding HistorySnapshot}" />
+
+                                <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:Button Command="{Binding DataContext.PingTargetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}" Appearance="Transparent" Padding="7,4" Margin="0,0,4,0" ToolTip="Ping">
+                                        <ui:SymbolIcon Symbol="Pulse24" FontSize="15" />
+                                    </ui:Button>
+                                    <ui:Button Command="{Binding DataContext.ToggleTargetEnabledCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}" Appearance="Transparent" Padding="7,4" Margin="0,0,4,0" ToolTip="Pause/Resume">
+                                        <ui:SymbolIcon Symbol="Pause24" FontSize="15" />
+                                    </ui:Button>
+                                    <ui:Button Command="{Binding DataContext.DeleteTargetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}" Appearance="Transparent" Padding="7,4" ToolTip="Delete">
+                                        <ui:SymbolIcon Symbol="Delete24" FontSize="15" />
+                                    </ui:Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- State Transition Event Log -->
+        <Border Grid.Row="3" Style="{StaticResource CompactCardStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <TextBlock Text="{Binding [Lbl_EventLog], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <ui:Button Command="{Binding ExportLogsCommand}" Appearance="Transparent" Padding="8,3" Margin="0,0,4,0" FontSize="11.5"
+                                   Content="{Binding [Btn_Export], Source={x:Static svc:LocalizationService.Instance}}" />
+                        <ui:Button Command="{Binding ClearLogsCommand}" Appearance="Transparent" Padding="8,3" FontSize="11.5"
+                                   Content="{Binding [Btn_Clear], Source={x:Static svc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                </Grid>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding EventLogs}" Style="{StaticResource CleanDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Time" Binding="{Binding Timestamp, StringFormat=HH:mm:ss}" Width="80" />
+                        <DataGridTextColumn Header="Resource" Binding="{Binding TargetName}" Width="160" />
+                        <DataGridTextColumn Header="Host" Binding="{Binding Host}" Width="160" />
+                        <DataGridTextColumn Header="State" Binding="{Binding NewState}" Width="90" />
+                        <DataGridTextColumn Header="Details" Binding="{Binding Details}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

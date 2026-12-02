@@ -1,0 +1,192 @@
+<ui:FluentWindow x:Class="TheNetGuy.App.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:svc="clr-namespace:TheNetGuy.App.Services"
+                 Title="TheNetGuy — Network Utilities"
+                 Width="1320" Height="840"
+                 MinWidth="960" MinHeight="620"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <!-- Fluent Title Bar with Quick Theme & Language Controls -->
+        <Grid Grid.Row="0" Height="44">
+            <ui:TitleBar Title="TheNetGuy — Network Utilities"
+                         ShowMaximize="True"
+                         ShowMinimize="True"
+                         ShowClose="True">
+                <ui:TitleBar.Icon>
+                    <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" Width="20" Height="20" />
+                </ui:TitleBar.Icon>
+                <ui:TitleBar.TrailingContent>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <ui:Button Command="{Binding ToggleLanguageCommand}"
+                                   Appearance="Transparent"
+                                   Padding="8,4"
+                                   Margin="0,0,4,0"
+                                   ToolTip="Português / English">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Translate24" FontSize="15" Margin="0,0,5,0" />
+                                <TextBlock Text="{Binding LanguageToggleLabel, Source={x:Static svc:LocalizationService.Instance}}"
+                                           FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ui:Button>
+                        <ui:Button Command="{Binding ToggleThemeCommand}"
+                                   Appearance="Transparent"
+                                   Padding="8,4"
+                                   ToolTip="Dark / Light">
+                            <ui:SymbolIcon Symbol="WeatherMoon24" FontSize="15" />
+                        </ui:Button>
+                    </StackPanel>
+                </ui:TitleBar.TrailingContent>
+            </ui:TitleBar>
+        </Grid>
+
+        <!-- Main Body: Left Navigation Rail + Active Tool Content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="236" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Sidebar -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Filter Box -->
+                    <ui:TextBox Grid.Row="0"
+                                Margin="10,10,10,6"
+                                Text="{Binding NavFilter, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="{Binding [Nav_Search], Source={x:Static svc:LocalizationService.Instance}}"
+                                ClearButtonEnabled="True"
+                                FontSize="12.5" />
+
+                    <!-- Tool List -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="6,2">
+                        <ItemsControl ItemsSource="{Binding FilteredNavItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.SelectNavItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            HorizontalContentAlignment="Stretch"
+                                            Margin="2,1.5"
+                                            Padding="10,8"
+                                            BorderThickness="0"
+                                            Cursor="Hand">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="Bd"
+                                                                    Background="{TemplateBinding Background}"
+                                                                    CornerRadius="6"
+                                                                    Padding="{TemplateBinding Padding}">
+                                                                <Grid>
+                                                                    <Border x:Name="Pill"
+                                                                            Width="3" Height="16"
+                                                                            CornerRadius="2"
+                                                                            HorizontalAlignment="Left"
+                                                                            Margin="-8,0,0,0"
+                                                                            Background="#0EA5E9"
+                                                                            Visibility="Collapsed" />
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <ui:SymbolIcon Symbol="{Binding Icon}"
+                                                                                       FontSize="17"
+                                                                                       Margin="0,0,10,0"
+                                                                                       Foreground="{TemplateBinding Foreground}" />
+                                                                        <TextBlock Text="{Binding Title}"
+                                                                                   FontSize="13"
+                                                                                   VerticalAlignment="Center"
+                                                                                   TextTrimming="CharacterEllipsis" />
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="Bd" Property="Background" Value="#1C888888" />
+                                                                </Trigger>
+                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter TargetName="Bd" Property="Background" Value="#280EA5E9" />
+                                                                    <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+                                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Settings Footer -->
+                    <Border Grid.Row="2"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="0,1,0,0"
+                            Padding="8,6">
+                        <ui:Button Command="{Binding OpenSettingsCommand}"
+                                   Appearance="Transparent"
+                                   HorizontalAlignment="Stretch"
+                                   HorizontalContentAlignment="Left"
+                                   Padding="10,8">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Settings24" FontSize="17" Margin="0,0,10,0" />
+                                <TextBlock Text="{Binding [Nav_Settings], Source={x:Static svc:LocalizationService.Instance}}"
+                                           FontSize="13" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ui:Button>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Active Tool Workspace -->
+            <Border Grid.Column="1"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="18,14">
+                <ContentPresenter Content="{Binding CurrentView}" />
+            </Border>
+        </Grid>
+
+        <!-- Bottom Status Bar -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="12,0">
+            <Grid>
+                <TextBlock Text="{Binding StatusAdapterSummary}"
+                           FontSize="11.5"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{Binding StatusWatcherSummary}"
+                           FontSize="11.5"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </Grid>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

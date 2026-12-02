@@ -1,0 +1,289 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using TheNetGuy.Core.Interop;
+using TheNetGuy.Core.Models;
+using TheNetGuy.Core.Services;
+
+namespace TheNetGuy.Tests;
+
+public sealed class CoreServicesTests
+{
+    [Fact]
+    public void IpCalculator_IPv4_StandardAndEdgeCases()
+    {
+        var r24 = IpCalculatorService.CalculateIPv4("192.168.10.42/24");
+        Assert.True(r24.IsValid);
+        Assert.Equal("192.168.10.0/24", r24.CidrNotation);
+        Assert.Equal("192.168.10.0", r24.NetworkAddress);
+        Assert.Equal("192.168.10.255", r24.BroadcastAddress);
+        Assert.Equal("192.168.10.1", r24.FirstUsableHost);
+        Assert.Equal("192.168.10.254", r24.LastUsableHost);
+        Assert.Equal(256UL, r24.TotalAddresses);
+        Assert.Equal(254UL, r24.UsableHosts);
+        Assert.Equal("255.255.255.0", r24.SubnetMask);
+        Assert.Equal("0.0.0.255", r24.WildcardMask);
+        Assert.Contains("Private", r24.AddressScope);
+
+        // RFC 3021 /31 point-to-point
+        var r31 = IpCalculatorService.CalculateIPv4("10.0.0.0", 31);
+        Assert.Equal(2UL, r31.UsableHosts);
+        Assert.Equal("10.0.0.0", r31.FirstUsableHost);
+        Assert.Equal("10.0.0.1", r31.LastUsableHost);
+
+        // /32 host route
+        var r32 = IpCalculatorService.CalculateIPv4("8.8.8.8/32");
+        Assert.Equal(1UL, r32.UsableHosts);
+        Assert.Contains("Public", r32.AddressScope);
+
+        // Split /24 into /26 (4 subnets)
+        var splits = IpCalculatorService.SplitIPv4Subnet("192.168.1.0/24", 26);
+        Assert.Equal(4, splits.Count);
+        Assert.Equal("192.168.1.0/26", splits[0].Cidr);
+        Assert.Equal("192.168.1.192/26", splits[3].Cidr);
+        Assert.Equal(62UL, splits[0].UsableHosts);
+    }
+
+    [Fact]
+    public void IpCalculator_IPv6_CalculatesExpandedRangeAndScope()
+    {
+        var r = IpCalculatorService.CalculateIPv6("2001:db8:85a3::8a2e:370:7334/64");
+        Assert.True(r.IsValid);
+        Assert.Equal("2001:0db8:85a3:0000:0000:8a2e:0370:7334", r.ExpandedAddress);
+        Assert.Equal("2001:db8:85a3::/64", r.NetworkPrefix);
+        Assert.Equal("2001:db8:85a3::", r.FirstAddress);
+        Assert.Equal("2001:db8:85a3:0:ffff:ffff:ffff:ffff", r.LastAddress);
+        Assert.Contains("Global Unicast", r.AddressScope);
+        Assert.EndsWith(".ip6.arpa", r.ReverseDnsZone);
+    }
+
+    [Fact]
+    public void OuiLookup_LoadsEmbeddedFullDatabaseAndDetectsRandomizedMac()
+    {
+        var oui = new OuiLookupService();
+        Assert.True(oui.EntryCount > 30000, $"Expected >30,000 OUI entries, got {oui.EntryCount}");
+
+        Assert.Equal("AA:BB:CC:DD:EE:FF", OuiLookupService.NormalizeMac("aa-bb-cc-dd-ee-ff"));
+        // VMware well-known OUI 00:50:56
+        Assert.Contains("VMware", oui.LookupVendor("00:50:56:12:34:56"), StringComparison.OrdinalIgnoreCase);
+        // Locally administered bit set (0x02) on unallocated prefix -> Private / Randomized MAC
+        Assert.Equal("Private / Randomized MAC", oui.LookupVendor("02:DE:AD:BE:EF:01"));
+    }
+
+    [Fact]
+    public void WakeOnLan_BuildsValid102And108ByteMagicPackets()
+    {
+        var pkt = WakeOnLanService.BuildMagicPacket("AA:BB:CC:DD:EE:FF");
+        Assert.Equal(102, pkt.Length);
+        Assert.All(pkt[..6], b => Assert.Equal(0xFF, b));
+        for (int i = 0; i < 16; i++)
+        {
+            Assert.Equal(0xAA, pkt[6 + i * 6]);
+            Assert.Equal(0xFF, pkt[6 + i * 6 + 5]);
+        }
+
+        var securePkt = WakeOnLanService.BuildMagicPacket("AA-BB-CC-DD-EE-FF", "01:02:03:04:05:06");
+        Assert.Equal(108, securePkt.Length);
+        Assert.Equal(0x06, securePkt[107]);
+
+        Assert.Throws<ArgumentException>(() => WakeOnLanService.BuildMagicPacket("INVALID"));
+    }
+
+    [Fact]
+    public void WellKnownPorts_ParsesComplexSpecs()
+    {
+        var ports = WellKnownPorts.ParsePortSpecification("443, 80, 8000-8002, 80, 22");
+        Assert.Equal([22, 80, 443, 8000, 8001, 8002], ports);
+        Assert.Equal("HTTPS", WellKnownPorts.GetServiceName(443));
+        Assert.Equal("iPerf3", WellKnownPorts.GetServiceName(5201));
+    }
+
+    [Fact]
+    public void LanScanner_ExpandsCidrAndRange()
+    {
+        var cidr = LanScannerService.ExpandTargetRange("192.168.5.0/29");
+        Assert.Equal(6, cidr.Count);
+        Assert.Equal("192.168.5.1", cidr[0].ToString());
+        Assert.Equal("192.168.5.6", cidr[^1].ToString());
+
+        var range = LanScannerService.ExpandTargetRange("10.0.0.10-15");
+        Assert.Equal(6, range.Count);
+        Assert.Equal("10.0.0.15", range[^1].ToString());
+    }
+
+    [Fact]
+    public void Whois_ExtractsReferralAndSummaryFields()
+    {
+        const string ianaResp = "% IANA WHOIS\nrefer:        whois.verisign-grs.com\ndomain:       COM\n";
+        Assert.Equal("whois.verisign-grs.com", WhoisService.ExtractReferralServer(ianaResp));
+
+        const string sample = """
+            Domain Name: EXAMPLE.COM
+            Registrar: Example Registrar Inc.
+            Creation Date: 1995-08-14T04:00:00Z
+            Name Server: NS1.EXAMPLE.COM
+            Name Server: NS2.EXAMPLE.COM
+            """;
+        var fields = WhoisService.ParseSummaryFields(sample);
+        Assert.Contains(fields, kv => kv.Key.Contains("Registrar") && kv.Value == "Example Registrar Inc.");
+        Assert.Contains(fields, kv => kv.Key == "Name Servers" && kv.Value.Contains("ns1.example.com"));
+    }
+
+    [Fact]
+    public void Upnp_ParsesSsdpHeadersAndXmlDescription()
+    {
+        const string ssdp = "HTTP/1.1 200 OK\r\nLOCATION: http://192.168.1.1:5000/rootDesc.xml\r\nSERVER: Linux UPnP/1.0\r\nST: upnp:rootdevice\r\n";
+        var headers = UpnpScannerService.ParseSsdpHeaders(ssdp);
+        Assert.Equal("http://192.168.1.1:5000/rootDesc.xml", headers["LOCATION"]);
+
+        var dev = new UpnpDeviceInfo { LocationUrl = headers["LOCATION"] };
+        const string xml = """
+            <root xmlns="urn:schemas-upnp-org:device-1-0">
+              <device>
+                <deviceType>urn:schemas-upnp-org:device:InternetGatewayDevice:1</deviceType>
+                <friendlyName>Home Fiber Router</friendlyName>
+                <manufacturer>AcmeNet</manufacturer>
+                <modelName>AX6000</modelName>
+                <presentationURL>/admin</presentationURL>
+                <serviceList>
+                  <service><serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType></service>
+                </serviceList>
+              </device>
+            </root>
+            """;
+        UpnpScannerService.ParseDeviceXml(xml, dev);
+        Assert.Equal("Home Fiber Router", dev.FriendlyName);
+        Assert.Equal("AcmeNet", dev.Manufacturer);
+        Assert.Equal("http://192.168.1.1:5000/admin", dev.PresentationUrl);
+        Assert.Contains("WANIPConnection:v1", dev.Services);
+    }
+
+    [Fact]
+    public void Bonjour_BuildsQueryAndParsesCompressedResponse()
+    {
+        var query = BonjourService.BuildPtrQueryPacket("_http._tcp.local", requestUnicastResponse: true);
+        Assert.True(query.Length > 20);
+        Assert.Equal(0x80, query[^2]); // QU bit set
+
+        // Build minimal mDNS response with 1 A record for "printer.local" -> 192.168.1.50
+        using var ms = new MemoryStream();
+        ms.Write([0x00, 0x00, 0x84, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00]); // ANCOUNT=1
+        ms.WriteByte(7); ms.Write(Encoding.ASCII.GetBytes("printer"));
+        ms.WriteByte(5); ms.Write(Encoding.ASCII.GetBytes("local"));
+        ms.WriteByte(0);
+        ms.Write([0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x78, 0x00, 0x04]); // TYPE A, RDLEN 4
+        ms.Write([192, 168, 1, 50]);
+
+        var hostIps = new ConcurrentDictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        BonjourService.ParseMdnsPacket(ms.ToArray(), new(), new(), new(), hostIps, new());
+        Assert.True(hostIps.TryGetValue("printer.local", out var ips));
+        Assert.Contains("192.168.1.50", ips);
+    }
+
+    [Fact]
+    public void Wifi_FrequencyConversionAndChannelRecommendation()
+    {
+        Assert.Equal(360, WlanNative.GetBssEntryStructSize());
+        Assert.Equal((6, "2.4 GHz"), WlanNative.FrequencyToChannelAndBand(2437));
+        Assert.Equal((36, "5 GHz"), WlanNative.FrequencyToChannelAndBand(5180));
+        Assert.Equal((149, "5 GHz"), WlanNative.FrequencyToChannelAndBand(5745));
+        Assert.Equal((5, "6 GHz"), WlanNative.FrequencyToChannelAndBand(5975));
+
+        var crowded = new List<WifiAccessPoint>
+        {
+            new() { Band = "2.4 GHz", Channel = 1, RssiDbm = -45 },
+            new() { Band = "2.4 GHz", Channel = 6, RssiDbm = -50 }
+        };
+        Assert.Equal(11, WifiScannerService.RecommendBestChannel(crowded, "2.4 GHz"));
+    }
+
+    [Fact]
+    public async Task PingAndPortScanner_VerifyLoopbackAndBannerGrab()
+    {
+        var ping = new PingService();
+        var icmp = await ping.PingIcmpOnceAsync("127.0.0.1");
+        Assert.True(icmp.Success);
+
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int openPort = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+        var acceptTask = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            await client.GetStream().WriteAsync(Encoding.ASCII.GetBytes("SSH-2.0-TheNetGuyTest\r\n"));
+        });
+
+        var scanner = new PortScannerService();
+        var scanRes = await scanner.ScanPortsAsync("127.0.0.1", [openPort], concurrency: 4, timeoutMs: 1500, grabBanner: true);
+        await acceptTask;
+
+        Assert.Single(scanRes);
+        Assert.True(scanRes[0].IsOpen);
+        Assert.Contains("SSH-2.0-TheNetGuyTest", scanRes[0].Banner);
+    }
+
+    [Fact]
+    public async Task Iperf_NativeLoopbackTcpThroughput()
+    {
+        // Pick an ephemeral free port
+        int port;
+        using (var probe = new TcpListener(IPAddress.Loopback, 0))
+        {
+            probe.Start();
+            port = ((IPEndPoint)probe.LocalEndpoint).Port;
+        }
+
+        var iperf = new IperfService();
+        using var serverCts = new CancellationTokenSource();
+        var serverTask = iperf.RunAsync(
+            new IperfConfig { IsServerMode = true, Port = port, PreferExternalIperf3 = false },
+            null, _ => { }, _ => { }, serverCts.Token);
+
+        await Task.Delay(250);
+
+        var intervals = new List<IperfIntervalResult>();
+        await iperf.RunAsync(
+            new IperfConfig { IsServerMode = false, Host = "127.0.0.1", Port = port, DurationSeconds = 2, ParallelStreams = 2, PreferExternalIperf3 = false },
+            null, r => intervals.Add(r), _ => { });
+
+        serverCts.Cancel();
+        try { await serverTask; } catch { }
+
+        Assert.NotEmpty(intervals);
+        Assert.True(intervals.Sum(i => i.BytesTransferred) > 0);
+        Assert.True(intervals.Max(i => i.Mbps) > 0);
+    }
+
+    [Fact]
+    public async Task Connections_ReturnsLiveWindowsConnectionsWithPids()
+    {
+        var svc = new ConnectionsService();
+        var list = await svc.GetActiveConnectionsAsync();
+        Assert.NotEmpty(list);
+        Assert.Contains(list, c => c.Protocol is "TCP" or "TCPv6" or "UDP" or "UDPv6");
+    }
+
+    [Fact]
+    public void ExportAndStorage_RoundTrip()
+    {
+        var tmpDir = Path.Combine(Path.GetTempPath(), "TheNetGuyTest_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new StorageService(tmpDir);
+            var settings = new AppSettings { Language = "en", Theme = "Light" };
+            store.SaveSettings(settings);
+            var loaded = store.LoadSettings();
+            Assert.Equal("en", loaded.Language);
+            Assert.Equal("Light", loaded.Theme);
+
+            var csv = ExportService.ToCsv(new[] { new { Name = "Host, \"A\"", Ip = "10.0.0.1" } });
+            Assert.Contains("\"Host, \"\"A\"\"\",10.0.0.1", csv);
+        }
+        finally
+        {
+            if (Directory.Exists(tmpDir)) Directory.Delete(tmpDir, recursive: true);
+        }
+    }
+}

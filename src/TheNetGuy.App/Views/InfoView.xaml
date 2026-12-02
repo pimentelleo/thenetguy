@@ -1,0 +1,200 @@
+<UserControl x:Class="TheNetGuy.App.Views.InfoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:svc="clr-namespace:TheNetGuy.App.Services"
+             xmlns:ctrl="clr-namespace:TheNetGuy.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,6,12">
+            <!-- Header -->
+            <Grid Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{Binding [Nav_Info], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="{Binding SelectedAdapter.Description}" Style="{StaticResource MutedLabelStyle}" Margin="0,2,0,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <ComboBox ItemsSource="{Binding Adapters}"
+                              SelectedItem="{Binding SelectedAdapter}"
+                              DisplayMemberPath="Name"
+                              Width="220" Margin="0,0,8,0" />
+                    <ui:Button Command="{Binding RefreshAdaptersCommand}" Appearance="Secondary" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="15" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding [Btn_Refresh], Source={x:Static svc:LocalizationService.Instance}}" />
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button Command="{Binding ScanLocalLanCommand}" Appearance="Primary">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Desktop24" FontSize="15" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding [Nav_Lan], Source={x:Static svc:LocalizationService.Instance}}" />
+                        </StackPanel>
+                    </ui:Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Top Info Grid: Local Adapter + Public IP -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Local Interface Card -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="{Binding [Lbl_LocalNet], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <ui:Button Command="{Binding CopyLocalIpCommand}" Appearance="Transparent" Padding="6,3" Margin="0,0,4,0" ToolTip="Copy IPv4">
+                                    <ui:SymbolIcon Symbol="Copy24" FontSize="14" />
+                                </ui:Button>
+                                <ui:Button Command="{Binding PingGatewayCommand}" Appearance="Transparent" Padding="8,3" FontSize="11.5" Content="Ping GW" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="125" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="24" /><RowDefinition Height="24" /><RowDefinition Height="24" />
+                                <RowDefinition Height="24" /><RowDefinition Height="24" /><RowDefinition Height="24" />
+                                <RowDefinition Height="24" /><RowDefinition Height="24" /><RowDefinition Height="24" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Status / Type" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold">
+                                <Run Text="{Binding SelectedAdapter.Status, Mode=OneWay}" />
+                                <Run Text="  •  " />
+                                <Run Text="{Binding SelectedAdapter.InterfaceType, Mode=OneWay}" />
+                                <Run Text="  •  " />
+                                <Run Text="{Binding SelectedAdapter.SpeedDisplay, Mode=OneWay}" Foreground="#0EA5E9" />
+                            </TextBlock>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="IPv4 / CIDR" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" FontFamily="Consolas" FontWeight="SemiBold">
+                                <Run Text="{Binding SelectedAdapter.PrimaryIPv4, Mode=OneWay}" />
+                                <Run Text="  (" /><Run Text="{Binding SelectedAdapter.PrimaryCidr, Mode=OneWay}" /><Run Text=")" />
+                            </TextBlock>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Subnet Mask" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedAdapter.PrimarySubnetMask}" FontFamily="Consolas" VerticalAlignment="Center" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Gateway" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedAdapter.PrimaryGateway}" FontFamily="Consolas" VerticalAlignment="Center" />
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="DNS Servers" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DnsDisplay}" FontFamily="Consolas" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="DHCP" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DhcpDisplay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="MAC Address" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedAdapter.MacAddress}" FontFamily="Consolas" VerticalAlignment="Center" />
+
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="Vendor (OUI)" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding SelectedAdapter.Vendor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Grid.Row="8" Grid.Column="0" Text="IPv6" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Ipv6Display}" FontFamily="Consolas" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Public IP & ISP Card -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="{Binding [Lbl_PublicIp], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <ui:Button Command="{Binding CopyPublicIpCommand}" Appearance="Transparent" Padding="6,3" Margin="0,0,4,0" ToolTip="Copy Public IP">
+                                    <ui:SymbolIcon Symbol="Copy24" FontSize="14" />
+                                </ui:Button>
+                                <ui:Button Command="{Binding RefreshPublicIpCommand}" Appearance="Transparent" Padding="6,3">
+                                    <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="14" />
+                                </ui:Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{Binding PublicIp.Ip}" FontSize="26" FontWeight="Bold" FontFamily="Consolas" Foreground="#0EA5E9" Margin="0,0,0,8" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="115" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="24" /><RowDefinition Height="24" /><RowDefinition Height="24" />
+                                <RowDefinition Height="24" /><RowDefinition Height="24" /><RowDefinition Height="24" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="ISP" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PublicIp.Isp}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Organization" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PublicIp.Organization}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="ASN" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PublicIp.Asn}" FontFamily="Consolas" VerticalAlignment="Center" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Location" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" VerticalAlignment="Center">
+                                <Run Text="{Binding PublicIp.City, Mode=OneWay}" /><Run Text=", " />
+                                <Run Text="{Binding PublicIp.Region, Mode=OneWay}" /><Run Text=" — " />
+                                <Run Text="{Binding PublicIp.Country, Mode=OneWay}" />
+                            </TextBlock>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Timezone" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding PublicIp.Timezone}" VerticalAlignment="Center" />
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="MTU" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedAdapter.Mtu}" FontFamily="Consolas" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Live Traffic Chart -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="{Binding [Lbl_LiveTraffic], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="↓ " Foreground="#0EA5E9" FontWeight="Bold" />
+                            <TextBlock Text="{Binding CurrentRxText}" Foreground="#0EA5E9" FontWeight="SemiBold" Margin="0,0,14,0" />
+                            <TextBlock Text="↑ " Foreground="#A855F7" FontWeight="Bold" />
+                            <TextBlock Text="{Binding CurrentTxText}" Foreground="#A855F7" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Grid>
+                    <ctrl:LiveLineChartControl Height="175"
+                                               PrimaryValues="{Binding DownloadSeries}"
+                                               SecondaryValues="{Binding UploadSeries}"
+                                               PrimaryColor="#0EA5E9"
+                                               SecondaryColor="#A855F7"
+                                               PrimaryLabel="RX"
+                                               SecondaryLabel="TX"
+                                               UnitSuffix="KB/s" />
+                </StackPanel>
+            </Border>
+
+            <!-- Live Wi-Fi Signal Chart -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="{Binding [Lbl_WifiSignal], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0" />
+                        <TextBlock Text="{Binding WifiSummaryText}" HorizontalAlignment="Right" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ctrl:LiveLineChartControl Height="155"
+                                               PrimaryValues="{Binding WifiSeries}"
+                                               PrimaryColor="#22C55E"
+                                               PrimaryLabel="RSSI"
+                                               UnitSuffix="dBm"
+                                               FixedMinY="-100"
+                                               FixedMaxY="-20" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,70 @@
+<UserControl x:Class="TheNetGuy.App.Views.WakeOnLanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:svc="clr-namespace:TheNetGuy.App.Services">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="{Binding [Nav_Wol], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedLabelStyle}" />
+            </StackPanel>
+            <ui:Button Command="{Binding WakeAllCommand}" Appearance="Secondary" HorizontalAlignment="Right" VerticalAlignment="Center" Content="Wake All Saved" />
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <WrapPanel VerticalAlignment="Center" Margin="0,0,0,8">
+                    <ui:TextBox Width="160" Margin="0,0,8,0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Device Name" />
+                    <ui:TextBox Width="175" Margin="0,0,8,0" Text="{Binding MacAddress, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="AA:BB:CC:DD:EE:FF" FontFamily="Consolas" />
+                    <ui:TextBox Width="145" Margin="0,0,8,0" Text="{Binding BroadcastAddress, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="255.255.255.255" FontFamily="Consolas" />
+                    <ui:TextBox Width="60" Margin="0,0,8,0" Text="{Binding Port}" ToolTip="UDP Port (7 or 9)" />
+                    <ui:TextBox Width="130" Margin="0,0,8,0" Text="{Binding IpForCheck, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="IP (optional)" />
+                    <ui:Button Command="{Binding SendQuickCommand}" Appearance="Primary" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Power24" FontSize="15" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding [Btn_Wake], Source={x:Static svc:LocalizationService.Instance}}" />
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button Command="{Binding AddDeviceCommand}" Appearance="Secondary" Content="{Binding [Btn_Save], Source={x:Static svc:LocalizationService.Instance}}" />
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="SecureOn (optional hex):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ui:TextBox Width="150" Text="{Binding SecureOnPassword, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="00:11:22:33:44:55" FontFamily="Consolas" Margin="0,0,14,0" />
+                    <TextBlock Text="{Binding VendorPreview}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Foreground="#0EA5E9" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" Style="{StaticResource CleanDataGridStyle}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Device Name" Binding="{Binding Name}" Width="170" />
+                <DataGridTextColumn Header="MAC Address" Binding="{Binding MacAddress}" Width="145" />
+                <DataGridTextColumn Header="Vendor" Binding="{Binding Vendor}" Width="*" />
+                <DataGridTextColumn Header="Broadcast" Binding="{Binding BroadcastAddress}" Width="125" />
+                <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="55" />
+                <DataGridTextColumn Header="Last Woken" Binding="{Binding LastWokenAt, StringFormat=yyyy-MM-dd HH:mm}" Width="125" />
+                <DataGridTemplateColumn Header="Actions" Width="190">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:Button Command="{Binding DataContext.WakeDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding}" Appearance="Primary" Padding="8,3" Margin="2,2" FontSize="11.5" Content="Wake" />
+                                <ui:Button Command="{Binding DataContext.PingDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding}" Appearance="Transparent" Padding="7,3" Margin="2,2" FontSize="11.5" Content="Ping" />
+                                <ui:Button Command="{Binding DataContext.DeleteDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding}" Appearance="Transparent" Padding="7,3" Margin="2,2" FontSize="11.5" Content="✕" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

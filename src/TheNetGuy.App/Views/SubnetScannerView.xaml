@@ -1,0 +1,64 @@
+<UserControl x:Class="TheNetGuy.App.Views.SubnetScannerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:svc="clr-namespace:TheNetGuy.App.Services">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [Nav_Subnet], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ui:Button Command="{Binding ExportCommand}" Appearance="Secondary" Content="{Binding [Btn_Export], Source={x:Static svc:LocalizationService.Instance}}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <ComboBox Width="220" Margin="0,0,8,0" ItemsSource="{Binding SubnetSuggestions}"
+                          Text="{Binding TargetRange, UpdateSourceTrigger=PropertyChanged}" IsEditable="True" />
+                <TextBlock Text="Threads:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ui:TextBox Width="52" Text="{Binding Concurrency}" Margin="0,0,8,0" />
+                <TextBlock Text="Timeout:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ui:TextBox Width="60" Text="{Binding TimeoutMs}" Margin="0,0,10,0" />
+                <CheckBox IsChecked="{Binding ResolveHostnames}" Content="{Binding [Lbl_ResolveDns], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <CheckBox IsChecked="{Binding ProbePorts}" Content="{Binding [Lbl_QuickPorts], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ui:Button Command="{Binding StartScanCommand}" Appearance="Primary" Margin="0,0,6,0"
+                           IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBool}}"
+                           Content="{Binding [Btn_Scan], Source={x:Static svc:LocalizationService.Instance}}" />
+                <ui:Button Command="{Binding StopScanCommand}" Appearance="Danger" IsEnabled="{Binding IsScanning}"
+                           Content="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
+            </WrapPanel>
+        </Border>
+
+        <ProgressBar Grid.Row="2" Height="4" Margin="0,0,0,8"
+                     Minimum="0" Maximum="{Binding ProgressMax}" Value="{Binding ProgressValue}"
+                     Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
+
+        <DataGrid Grid.Row="3" ItemsSource="{Binding Hosts}" SelectedItem="{Binding SelectedHost}" Style="{StaticResource CleanDataGridStyle}">
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="{Binding [Ctx_SendPing], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding PingSelectedCommand}" />
+                    <MenuItem Header="{Binding [Ctx_SendPortScan], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding PortScanSelectedCommand}" />
+                    <MenuItem Header="{Binding [Ctx_SendTraceroute], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding TracerouteSelectedCommand}" />
+                    <MenuItem Header="{Binding [Ctx_SendWhois], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding WhoisSelectedCommand}" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="130" />
+                <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="190" />
+                <DataGridTextColumn Header="MAC Address" Binding="{Binding MacAddress}" Width="140" />
+                <DataGridTextColumn Header="Vendor" Binding="{Binding Vendor}" Width="*" />
+                <DataGridTextColumn Header="RTT (ms)" Binding="{Binding LatencyMs, StringFormat=F1}" Width="75" />
+                <DataGridTextColumn Header="Ports" Binding="{Binding OpenPortsDisplay}" Width="110" />
+                <DataGridTextColumn Header="Method" Binding="{Binding DiscoveryMethod}" Width="90" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

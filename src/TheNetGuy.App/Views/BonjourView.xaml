@@ -1,0 +1,53 @@
+<UserControl x:Class="TheNetGuy.App.Views.BonjourView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:svc="clr-namespace:TheNetGuy.App.Services">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [Nav_Bonjour], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ui:Button Command="{Binding ExportCommand}" Appearance="Secondary" Content="{Binding [Btn_Export], Source={x:Static svc:LocalizationService.Instance}}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
+            <WrapPanel VerticalAlignment="Center">
+                <ui:TextBox Width="230" Margin="0,0,8,0" Text="{Binding CustomServiceType, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Service type (blank = all, e.g. _http._tcp)" />
+                <TextBlock Text="Listen (s):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                <ui:TextBox Width="52" Text="{Binding ListenSeconds}" Margin="0,0,10,0" />
+                <ui:Button Command="{Binding ScanCommand}" Appearance="Primary" Margin="0,0,6,0"
+                           IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBool}}"
+                           Content="{Binding [Btn_Scan], Source={x:Static svc:LocalizationService.Instance}}" />
+                <ui:Button Command="{Binding StopCommand}" Appearance="Danger" Margin="0,0,12,0" IsEnabled="{Binding IsScanning}"
+                           Content="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
+                <ui:TextBox Width="180" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
+                            PlaceholderText="{Binding [Lbl_Filter], Source={x:Static svc:LocalizationService.Instance}}" ClearButtonEnabled="True" />
+            </WrapPanel>
+        </Border>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding FilteredServices}" SelectedItem="{Binding SelectedService}" Style="{StaticResource CleanDataGridStyle}">
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="{Binding [Ctx_SendPing], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding PingSelectedCommand}" />
+                    <MenuItem Header="{Binding [Btn_OpenWeb], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding OpenSelectedWebCommand}" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Service Type" Binding="{Binding ServiceType}" Width="165" />
+                <DataGridTextColumn Header="Instance Name" Binding="{Binding InstanceName}" Width="190" />
+                <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="170" />
+                <DataGridTextColumn Header="IP Address(es)" Binding="{Binding AllIpsDisplay}" Width="150" />
+                <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="65" />
+                <DataGridTextColumn Header="TXT Records" Binding="{Binding TxtDisplay}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

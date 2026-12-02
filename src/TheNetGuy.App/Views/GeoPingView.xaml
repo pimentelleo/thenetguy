@@ -1,0 +1,86 @@
+<UserControl x:Class="TheNetGuy.App.Views.GeoPingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:svc="clr-namespace:TheNetGuy.App.Services">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [Nav_GeoPing], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ui:Button Command="{Binding ExportCommand}" Appearance="Secondary">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="ArrowDownload24" FontSize="15" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding [Btn_Export], Source={x:Static svc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                </ui:Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
+            <WrapPanel VerticalAlignment="Center">
+                <ui:TextBox Width="220" Margin="0,0,8,0" Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="domain.com or IP" KeyDown="Target_KeyDown" />
+                <ComboBox Width="185" Margin="0,0,8,0" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" />
+                <ui:TextBox Width="210" Margin="0,0,8,0" Text="{Binding CustomLocations, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Custom (e.g. BR, US, DE, JP)" />
+                <ui:Button Command="{Binding RunGeoPingCommand}" Appearance="Primary" Margin="0,0,6,0"
+                           IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Globe24" FontSize="15" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding [Btn_Start], Source={x:Static svc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                </ui:Button>
+                <ui:Button Command="{Binding StopCommand}" Appearance="Danger" IsEnabled="{Binding IsRunning}"
+                           Content="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Summary Cards -->
+        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,0,10">
+            <Border Style="{StaticResource CompactCardStyle}" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Probes Reachable" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding ReachableSummary}" Style="{StaticResource MetricValueStyle}" Foreground="#22C55E" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CompactCardStyle}" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Global Average" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding GlobalAvgSummary}" Style="{StaticResource MetricValueStyle}" Foreground="#0EA5E9" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CompactCardStyle}" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Fastest Region" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding FastestSummary}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CompactCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Slowest Region" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding SlowestSummary}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <DataGrid Grid.Row="3" ItemsSource="{Binding Results}" Style="{StaticResource CleanDataGridStyle}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Region" Binding="{Binding Continent}" Width="65" />
+                <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="75" />
+                <DataGridTextColumn Header="City" Binding="{Binding City}" Width="140" />
+                <DataGridTextColumn Header="Network / ISP" Binding="{Binding Network}" Width="*" />
+                <DataGridTextColumn Header="Resolved IP" Binding="{Binding ResolvedAddress}" Width="130" />
+                <DataGridTextColumn Header="Min (ms)" Binding="{Binding MinMs, StringFormat=F1}" Width="80" />
+                <DataGridTextColumn Header="Avg (ms)" Binding="{Binding AvgMs, StringFormat=F1}" Width="85" />
+                <DataGridTextColumn Header="Max (ms)" Binding="{Binding MaxMs, StringFormat=F1}" Width="80" />
+                <DataGridTextColumn Header="Loss %" Binding="{Binding LossPercent, StringFormat=F0}" Width="65" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

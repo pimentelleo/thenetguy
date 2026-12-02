@@ -1,0 +1,66 @@
+<UserControl x:Class="TheNetGuy.App.Views.NetworkUsageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:svc="clr-namespace:TheNetGuy.App.Services"
+             xmlns:ctrl="clr-namespace:TheNetGuy.App.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="175" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [Nav_Usage], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <ui:Button Command="{Binding ResetHistoryCommand}" Appearance="Transparent" Margin="0,0,6,0" Content="Reset History" />
+                <ui:Button Command="{Binding ExportCommand}" Appearance="Secondary" Content="{Binding [Btn_Export], Source={x:Static svc:LocalizationService.Instance}}" />
+            </StackPanel>
+        </Grid>
+
+        <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10">
+            <Border Style="{StaticResource CompactCardStyle}" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Today Downloaded (App Tracked)" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding TodayReceivedText}" Style="{StaticResource MetricValueStyle}" Foreground="#0EA5E9" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CompactCardStyle}" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Today Uploaded (App Tracked)" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding TodaySentText}" Style="{StaticResource MetricValueStyle}" Foreground="#A855F7" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CompactCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Today Total" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding TodayTotalText}" Style="{StaticResource MetricValueStyle}" Foreground="#22C55E" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <ctrl:LiveLineChartControl Grid.Row="2" Margin="0,0,0,10"
+                                   PrimaryValues="{Binding RxSeries}"
+                                   SecondaryValues="{Binding TxSeries}"
+                                   PrimaryColor="#0EA5E9"
+                                   SecondaryColor="#A855F7"
+                                   PrimaryLabel="RX"
+                                   SecondaryLabel="TX"
+                                   UnitSuffix="KB/s" />
+
+        <DataGrid Grid.Row="3" ItemsSource="{Binding Interfaces}" Style="{StaticResource CleanDataGridStyle}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Interface" Binding="{Binding InterfaceName}" Width="165" />
+                <DataGridTextColumn Header="Type" Binding="{Binding InterfaceType}" Width="115" />
+                <DataGridTextColumn Header="Live RX" Binding="{Binding DownloadRateDisplay}" Width="95" />
+                <DataGridTextColumn Header="Live TX" Binding="{Binding UploadRateDisplay}" Width="95" />
+                <DataGridTextColumn Header="Total RX (Boot)" Binding="{Binding ReceivedDisplay}" Width="115" />
+                <DataGridTextColumn Header="Total TX (Boot)" Binding="{Binding SentDisplay}" Width="115" />
+                <DataGridTextColumn Header="Total" Binding="{Binding TotalDisplay}" Width="115" />
+                <DataGridTextColumn Header="Errors/Discards" Binding="{Binding ErrorsAndDiscards}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

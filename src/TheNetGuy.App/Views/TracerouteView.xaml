@@ -1,0 +1,74 @@
+<UserControl x:Class="TheNetGuy.App.Views.TracerouteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:svc="clr-namespace:TheNetGuy.App.Services"
+             xmlns:ctrl="clr-namespace:TheNetGuy.App.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="145" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [Nav_Traceroute], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ui:Button Command="{Binding ExportCommand}" Appearance="Secondary">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="ArrowDownload24" FontSize="15" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding [Btn_Export], Source={x:Static svc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                </ui:Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
+            <WrapPanel VerticalAlignment="Center">
+                <ui:TextBox Width="220" Margin="0,0,8,0" Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Host or IP" KeyDown="Target_KeyDown" />
+                <ComboBox Width="85" Margin="0,0,8,0" ItemsSource="{Binding Protocols}" SelectedItem="{Binding SelectedProtocol}" />
+                <StackPanel Orientation="Horizontal" Visibility="{Binding IsTcp, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0">
+                    <TextBlock Text="Port:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <ui:TextBox Width="60" Text="{Binding TcpPort}" />
+                </StackPanel>
+                <TextBlock Text="Max Hops:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ui:TextBox Width="52" Text="{Binding MaxHops}" Margin="0,0,10,0" />
+                <CheckBox IsChecked="{Binding ResolveHostnames}" Content="{Binding [Lbl_ResolveDns], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <CheckBox IsChecked="{Binding EnrichGeoIp}" Content="{Binding [Lbl_GeoIp], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ui:Button Command="{Binding StartCommand}" Appearance="Primary" Margin="0,0,6,0"
+                           IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}"
+                           Content="{Binding [Btn_Start], Source={x:Static svc:LocalizationService.Instance}}" />
+                <ui:Button Command="{Binding StopCommand}" Appearance="Danger" IsEnabled="{Binding IsRunning}"
+                           Content="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
+            </WrapPanel>
+        </Border>
+
+        <ctrl:LiveLineChartControl Grid.Row="2" Margin="0,0,0,10"
+                                   PrimaryValues="{Binding HopLatencySeries}"
+                                   PrimaryColor="#38BDF8"
+                                   PrimaryLabel="Hop Avg"
+                                   UnitSuffix="ms" />
+
+        <DataGrid Grid.Row="3" ItemsSource="{Binding Hops}" SelectedItem="{Binding SelectedHop}" Style="{StaticResource CleanDataGridStyle}">
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="{Binding [Ctx_SendPing], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding PingSelectedHopCommand}" />
+                    <MenuItem Header="{Binding [Ctx_SendWhois], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding WhoisSelectedHopCommand}" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Hop" Binding="{Binding HopNumber}" Width="48" />
+                <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="125" />
+                <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="190" />
+                <DataGridTextColumn Header="Probe 1" Binding="{Binding Probe1Display}" Width="75" />
+                <DataGridTextColumn Header="Probe 2" Binding="{Binding Probe2Display}" Width="75" />
+                <DataGridTextColumn Header="Probe 3" Binding="{Binding Probe3Display}" Width="75" />
+                <DataGridTextColumn Header="Avg" Binding="{Binding AvgDisplay}" Width="75" />
+                <DataGridTextColumn Header="Location" Binding="{Binding LocationDisplay}" Width="140" />
+                <DataGridTextColumn Header="ISP / ASN" Binding="{Binding Asn}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
