@@ -10,10 +10,7 @@
 
 ## Download
 
-Grab the latest standalone `.exe` directly from [**GitHub Releases**](https://github.com/pimentelleo/thenetguy/releases/latest):
-
-- **`TheNetGuy-win-x64.exe`** — Portable single-file executable (self-contained, no .NET runtime installation required).
-- **`TheNetGuy-win-x64-framework-dependent.zip`** — Lightweight package (requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)).
+Download **`TheNetGuy-win-x64.exe`** directly from [**GitHub Releases**](https://github.com/pimentelleo/thenetguy/releases/latest) and run it — portable, self-contained single-file executable, no installation or .NET runtime required.
 
 ---
 
