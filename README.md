@@ -14,16 +14,17 @@ Download **`TheNetGuy-win-x64.exe`** directly from [**GitHub Releases**](https:/
 
 ---
 
-## All 19 Built-In Network Tools
+## All 20 Built-In Network Tools
 
 | Tool | Capabilities |
 |---|---|
-| **Info** | Local adapters, IPv4/IPv6, CIDR, Gateway, DNS, DHCP, MAC + OUI Vendor, Public IP/ISP/ASN/GeoIP, live RX/TX Traffic & Wi-Fi RSSI (dBm) charts. |
+| **Info** | Local adapters, IPv4/IPv6 switcher, CIDR, Gateway, DNS, DHCP, MAC + OUI Vendor, Public IPv4 & IPv6/ISP/ASN/GeoIP, live RX/TX Traffic & Wi-Fi RSSI (dBm) charts. |
 | **Watcher** | Continuous background resource monitor (ICMP, TCP, HTTP/HTTPS), visual 30-check uptime strip, state-change event log, sound alerts, Windows notifications & System Tray mode. |
 | **Local-Area Network (LAN)** | Fast concurrent LAN scanner via ICMP + Win32 `SendARP` + ARP cache + Reverse DNS + NetBIOS (UDP 137) + quick port probe + **40,300+ offline IEEE OUI vendors** + MAC-linked saved device profiles. |
 | **Ping** | ICMP, TCP port handshake, and HTTP/HTTPS ping with real-time latency chart and live stats (Sent, Received, Loss %, Min/Avg/Max, Jitter). |
 | **GeoPing** | Worldwide availability & latency check from distributed global probes (Globalping API) across Americas, Europe, Asia-Pacific, and custom regions. |
 | **Traceroute** | ICMP and TCP traceroute with 3 probes per hop, reverse DNS, per-hop GeoIP/ASN, and hop latency chart. |
+| **MTR (WinMTR)** | Continuous WinMTR-style traceroute + ping per hop (`Loss %`, `Sent`, `Recv`, `Best`, `Avrg`, `Wrst`, `Last`, `Jitter`), IPv4 & IPv6, ICMP & TCP modes, live rDNS toggle, per-hop latency chart, GeoIP/ASN, and WinMTR TXT/HTML/CSV/JSON export. |
 | **iPerf** | TCP & UDP bandwidth Client & Server with a built-in native high-speed engine + automatic external `iperf3.exe` support. |
 | **Speed Test** | Internet speed test with animated circular speedometer gauge (Ping, Jitter, Download & Upload via Cloudflare Edge) and persistent history. |
 | **Port Scanner** | High-concurrency async TCP port scanner with presets (Common, Web, Databases, Windows/AD, Remote, 1–1024, Full), service names, and Banner Grabbing. |

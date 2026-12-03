@@ -15,6 +15,7 @@ public sealed class AppServices
     public NetworkInfoService NetworkInfo { get; }
     public PingService Ping { get; }
     public TracerouteService Traceroute { get; }
+    public MtrService Mtr { get; }
     public GeoPingService GeoPing { get; }
     public DnsLookupService Dns { get; }
     public WhoisService Whois { get; }
@@ -45,6 +46,7 @@ public sealed class AppServices
         NetworkInfo = new NetworkInfoService(Oui);
         Ping = new PingService();
         Traceroute = new TracerouteService();
+        Mtr = new MtrService();
         GeoPing = new GeoPingService();
         Dns = new DnsLookupService();
         Whois = new WhoisService();

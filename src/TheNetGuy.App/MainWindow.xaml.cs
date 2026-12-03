@@ -64,6 +64,7 @@ public partial class MainWindow : FluentWindow
         "Ping" => new PingView(),
         "GeoPing" => new GeoPingView(),
         "Traceroute" => new TracerouteView(),
+        "Mtr" => new MtrView(),
         "Iperf" => new IperfView(),
         "SpeedTest" => new SpeedTestView(),
         "PortScanner" => new PortScannerView(),

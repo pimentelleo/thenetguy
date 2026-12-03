@@ -339,6 +339,56 @@ public sealed class CoreServicesTests
     }
 
     [Fact]
+    public async Task Mtr_RunsLoopbackCyclesResetsStatsAndFormatsWinMtrReports()
+    {
+        var svc = new MtrService();
+        var cfg = new MtrConfig
+        {
+            Target = "127.0.0.1",
+            Protocol = TracerouteProtocol.Icmp,
+            IpVersion = MtrIpVersionPreference.IPv4,
+            MaxHops = 5,
+            IntervalMs = 250,
+            TimeoutMs = 1000,
+            ResolveHostnames = false,
+            EnrichGeoIp = false
+        };
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        MtrCycleSnapshot? lastSnap = null;
+        int cycles = 0;
+
+        await foreach (var snap in svc.RunMtrAsync(cfg, ct: cts.Token))
+        {
+            lastSnap = snap;
+            cycles++;
+            if (cycles == 2)
+                svc.RequestStatsReset();
+            if (cycles >= 3)
+                break;
+        }
+
+        Assert.NotNull(lastSnap);
+        Assert.Equal("127.0.0.1", lastSnap!.ResolvedIp);
+        Assert.Single(lastSnap.Hops);
+        Assert.Equal(1, lastSnap.Hops[0].HopNumber);
+        Assert.Equal("127.0.0.1", lastSnap.Hops[0].IpAddress);
+        Assert.Equal(1, lastSnap.Hops[0].Sent); // reset occurred after cycle 2
+        Assert.Equal(1, lastSnap.Hops[0].Received);
+        Assert.Equal(0.0, lastSnap.Hops[0].LossPercent);
+        Assert.True(lastSnap.Hops[0].ReachedDestination);
+
+        var txt = MtrService.FormatWinMtrText("127.0.0.1", "127.0.0.1", lastSnap.Hops, showHostnames: false);
+        Assert.Contains("WinMTR statistics", txt);
+        Assert.Contains("127.0.0.1", txt);
+
+        var html = MtrService.FormatWinMtrHtml("127.0.0.1", "127.0.0.1", lastSnap.Hops, showHostnames: false);
+        Assert.Contains("<table", html);
+        Assert.Contains("loss-ok", html);
+        Assert.Contains("127.0.0.1", html);
+    }
+
+    [Fact]
     public void ExportAndStorage_RoundTrip()
     {
         var tmpDir = Path.Combine(Path.GetTempPath(), "TheNetGuyTest_" + Guid.NewGuid().ToString("N"));

@@ -258,6 +258,77 @@ public enum TracerouteProtocol
     Tcp
 }
 
+// ============================================================================
+// 6b. MTR (WinMTR — Continuous Traceroute + Ping)
+// ============================================================================
+
+public enum MtrIpVersionPreference
+{
+    Auto,
+    IPv4,
+    IPv6
+}
+
+public sealed class MtrConfig
+{
+    public string Target { get; set; } = "1.1.1.1";
+    public TracerouteProtocol Protocol { get; set; } = TracerouteProtocol.Icmp;
+    public MtrIpVersionPreference IpVersion { get; set; } = MtrIpVersionPreference.Auto;
+    public int TcpPort { get; set; } = 80;
+    public int MaxHops { get; set; } = 30;
+    public int IntervalMs { get; set; } = 1000;
+    public int TimeoutMs { get; set; } = 1500;
+    public int PacketSize { get; set; } = 64;
+    public bool ResolveHostnames { get; set; } = true;
+    public bool EnrichGeoIp { get; set; } = true;
+}
+
+public sealed class MtrHopSnapshot
+{
+    public int HopNumber { get; set; }
+    public string IpAddress { get; set; } = string.Empty;
+    public string Hostname { get; set; } = string.Empty;
+    public int Sent { get; set; }
+    public int Received { get; set; }
+    public int Lost => Math.Max(0, Sent - Received);
+    public double LossPercent => Sent == 0 ? 0 : Math.Round((Sent - Received) * 100.0 / Sent, 1);
+    public double? BestMs { get; set; }
+    public double? AvgMs { get; set; }
+    public double? WorstMs { get; set; }
+    public double? LastMs { get; set; }
+    public double JitterMs { get; set; }
+    public string Country { get; set; } = string.Empty;
+    public string City { get; set; } = string.Empty;
+    public string Isp { get; set; } = string.Empty;
+    public string Asn { get; set; } = string.Empty;
+    public bool IsPrivate { get; set; }
+    public bool ReachedDestination { get; set; }
+    public double[] RecentRtts { get; set; } = [];
+
+    public string HostDisplay(bool showHostnames)
+    {
+        if (string.IsNullOrWhiteSpace(IpAddress))
+            return "No response from host";
+        if (showHostnames && !string.IsNullOrWhiteSpace(Hostname))
+            return Hostname;
+        return IpAddress;
+    }
+
+    public string LocationDisplay => IsPrivate
+        ? "LAN / Private"
+        : (string.IsNullOrWhiteSpace(Country) ? "—" : string.IsNullOrWhiteSpace(City) ? Country : $"{City}, {Country}");
+}
+
+public sealed class MtrCycleSnapshot
+{
+    public string TargetInput { get; set; } = string.Empty;
+    public string ResolvedIp { get; set; } = string.Empty;
+    public int CycleCount { get; set; }
+    public DateTime StartedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    public List<MtrHopSnapshot> Hops { get; set; } = [];
+}
+
 public sealed class TracerouteHop
 {
     public int HopNumber { get; set; }

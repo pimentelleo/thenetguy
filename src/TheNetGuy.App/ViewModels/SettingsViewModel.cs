@@ -66,7 +66,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         (string Key, string Loc)[] tools =
         [
             ("Info", "Nav_Info"), ("Watcher", "Nav_Watcher"), ("Lan", "Nav_Lan"),
-            ("Ping", "Nav_Ping"), ("GeoPing", "Nav_GeoPing"), ("Traceroute", "Nav_Traceroute"),
+            ("Ping", "Nav_Ping"), ("GeoPing", "Nav_GeoPing"), ("Traceroute", "Nav_Traceroute"), ("Mtr", "Nav_Mtr"),
             ("Iperf", "Nav_Iperf"), ("SpeedTest", "Nav_SpeedTest"), ("PortScanner", "Nav_PortScanner"),
             ("Whois", "Nav_Whois"), ("Upnp", "Nav_Upnp"), ("Bonjour", "Nav_Bonjour"),
             ("Wifi", "Nav_Wifi"), ("Subnet", "Nav_Subnet"), ("Dns", "Nav_Dns"),

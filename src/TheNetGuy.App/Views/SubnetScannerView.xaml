@@ -47,6 +47,7 @@
                     <MenuItem Header="{Binding [Ctx_SendPing], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding PingSelectedCommand}" />
                     <MenuItem Header="{Binding [Ctx_SendPortScan], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding PortScanSelectedCommand}" />
                     <MenuItem Header="{Binding [Ctx_SendTraceroute], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding TracerouteSelectedCommand}" />
+                    <MenuItem Header="{Binding [Ctx_SendMtr], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding MtrSelectedCommand}" />
                     <MenuItem Header="{Binding [Ctx_SendWhois], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding WhoisSelectedCommand}" />
                 </ContextMenu>
             </DataGrid.ContextMenu>

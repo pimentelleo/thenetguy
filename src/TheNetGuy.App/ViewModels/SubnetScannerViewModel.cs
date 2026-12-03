@@ -105,6 +105,9 @@ public sealed partial class SubnetScannerViewModel : ObservableObject, ITargetRe
     private void TracerouteSelected() { if (SelectedHost is not null) AppServices.Current.NavigateTo("Traceroute", SelectedHost.IpAddress, autoStart: true); }
 
     [RelayCommand]
+    private void MtrSelected() { if (SelectedHost is not null) AppServices.Current.NavigateTo("Mtr", SelectedHost.IpAddress, autoStart: true); }
+
+    [RelayCommand]
     private void WhoisSelected() { if (SelectedHost is not null) AppServices.Current.NavigateTo("Whois", SelectedHost.IpAddress, autoStart: true); }
 
     [RelayCommand]

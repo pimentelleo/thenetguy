@@ -97,6 +97,7 @@ public sealed partial class MainViewModel : ObservableObject
             new() { Key = "Ping", LocalizationKey = "Nav_Ping", Icon = SymbolRegular.Pulse24, Group = "Diagnostics" },
             new() { Key = "GeoPing", LocalizationKey = "Nav_GeoPing", Icon = SymbolRegular.Globe24, Group = "Diagnostics" },
             new() { Key = "Traceroute", LocalizationKey = "Nav_Traceroute", Icon = SymbolRegular.ArrowRouting24, Group = "Diagnostics" },
+            new() { Key = "Mtr", LocalizationKey = "Nav_Mtr", Icon = SymbolRegular.BranchFork24, Group = "Diagnostics" },
             new() { Key = "Iperf", LocalizationKey = "Nav_Iperf", Icon = SymbolRegular.Gauge24, Group = "Speed" },
             new() { Key = "SpeedTest", LocalizationKey = "Nav_SpeedTest", Icon = SymbolRegular.TopSpeed24, Group = "Speed" },
             new() { Key = "PortScanner", LocalizationKey = "Nav_PortScanner", Icon = SymbolRegular.Shield24, Group = "Discovery" },
