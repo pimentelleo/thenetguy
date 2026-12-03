@@ -20,7 +20,7 @@
 
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
             <WrapPanel VerticalAlignment="Center">
-                <ComboBox MinWidth="415" Margin="0,2,8,2" ItemsSource="{Binding SearchTargets}" SelectedItem="{Binding SelectedSearchTarget}" IsEditable="True" />
+                <ComboBox MinWidth="415" Margin="0,2,8,2" ItemsSource="{Binding SearchTargets}" Text="{Binding SelectedSearchTarget, UpdateSourceTrigger=PropertyChanged}" IsEditable="True" />
                 <TextBlock Text="Listen (s):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,5,2" />
                 <ui:TextBox Width="64" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding ListenSeconds}" Margin="0,2,10,2" />
                 <ui:Button Command="{Binding ScanCommand}" Appearance="Primary" Margin="0,2,6,2"

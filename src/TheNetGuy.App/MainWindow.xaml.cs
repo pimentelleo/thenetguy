@@ -96,6 +96,9 @@ public partial class MainWindow : FluentWindow
     public List<string> RunLayoutAudit(string? screenshotDir = null)
         => UiLayoutAuditor.AuditWindow(this, _vm, screenshotDir);
 
+    public Task<string> VerifyMtrAndPingAsync()
+        => UiLayoutAuditor.VerifyMtrAndPingComboBoxBehaviorAsync(this, _vm);
+
     public void ForceClose()
     {
         AppServices.Current.RestartForUpdateRequested -= OnRestartForUpdateRequested;

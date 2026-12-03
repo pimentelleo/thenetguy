@@ -58,12 +58,14 @@ public sealed partial class LanScannerViewModel : ObservableObject, ITargetRecei
     [RelayCommand]
     public void RefreshLocalSubnets()
     {
+        var saved = TargetSubnet;
         DetectedSubnets.Clear();
         foreach (var cidr in AppServices.Current.NetworkInfo.GetLocalSubnets())
             DetectedSubnets.Add(cidr);
 
-        if (string.IsNullOrWhiteSpace(TargetSubnet))
-            TargetSubnet = DetectedSubnets.FirstOrDefault() ?? "192.168.1.0/24";
+        TargetSubnet = !string.IsNullOrWhiteSpace(saved)
+            ? saved
+            : (DetectedSubnets.FirstOrDefault() ?? "192.168.1.0/24");
     }
 
     [RelayCommand]

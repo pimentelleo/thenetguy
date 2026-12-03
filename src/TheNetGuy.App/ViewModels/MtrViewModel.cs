@@ -124,20 +124,50 @@ public sealed partial class MtrViewModel : ObservableObject, ITargetReceiver
         if (autoStart) _ = StartAsync();
     }
 
-    private void RefreshSuggestions()
+    private void RefreshSuggestions(string? promoteTarget = null)
     {
-        TargetSuggestions.Clear();
-        foreach (var t in AppServices.Current.Settings.RecentTargets)
-            TargetSuggestions.Add(t);
+        var savedTarget = Target;
+
+        if (!string.IsNullOrWhiteSpace(promoteTarget))
+        {
+            var clean = promoteTarget.Trim();
+            int existingIdx = -1;
+            for (int i = 0; i < TargetSuggestions.Count; i++)
+            {
+                if (TargetSuggestions[i].Equals(clean, StringComparison.OrdinalIgnoreCase))
+                {
+                    existingIdx = i;
+                    break;
+                }
+            }
+
+            if (existingIdx > 0)
+                TargetSuggestions.Move(existingIdx, 0);
+            else if (existingIdx < 0)
+                TargetSuggestions.Insert(0, clean);
+
+            while (TargetSuggestions.Count > 15)
+                TargetSuggestions.RemoveAt(TargetSuggestions.Count - 1);
+        }
+        else if (TargetSuggestions.Count == 0)
+        {
+            foreach (var t in AppServices.Current.Settings.RecentTargets)
+                TargetSuggestions.Add(t);
+        }
+
+        if (!string.Equals(Target, savedTarget, StringComparison.Ordinal))
+            Target = savedTarget;
     }
 
     [RelayCommand]
     public async Task StartAsync()
     {
-        if (IsRunning || string.IsNullOrWhiteSpace(Target)) return;
+        var targetValue = Target?.Trim() ?? string.Empty;
+        if (IsRunning || string.IsNullOrWhiteSpace(targetValue)) return;
 
-        AppServices.Current.AddRecentTarget(Target);
-        RefreshSuggestions();
+        AppServices.Current.AddRecentTarget(targetValue);
+        RefreshSuggestions(targetValue);
+        Target = targetValue;
 
         Hops.Clear();
         _selectedHopNumber = -1;
@@ -152,7 +182,7 @@ public sealed partial class MtrViewModel : ObservableObject, ITargetReceiver
 
         var cfg = new MtrConfig
         {
-            Target = Target.Trim(),
+            Target = targetValue,
             Protocol = SelectedProtocol == "TCP" ? TracerouteProtocol.Tcp : TracerouteProtocol.Icmp,
             IpVersion = SelectedIpVersion switch
             {

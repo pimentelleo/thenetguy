@@ -45,6 +45,84 @@ public static class UiLayoutAuditor
         return issues;
     }
 
+    public static async Task<string> VerifyMtrAndPingComboBoxBehaviorAsync(MainWindow win, MainViewModel vm)
+    {
+        // 1. MTR: type a brand-new IP AND an existing suggestion into the real editable ComboBox
+        vm.SelectTool("Mtr");
+        PumpDispatcher();
+        win.UpdateLayout();
+        PumpDispatcher();
+
+        if (vm.CurrentView is not DependencyObject mtrView || vm.CurrentView.DataContext is not MtrViewModel mtrVm)
+            throw new InvalidOperationException("Failed to resolve MtrView.");
+
+        var mtrCb = FindEditableComboBox(mtrView) ?? throw new InvalidOperationException("MtrView ComboBox not found.");
+
+        // Case A: brand-new IP not in suggestions
+        mtrCb.Text = "127.0.0.1";
+        PumpDispatcher();
+        var mtrTaskA = mtrVm.StartAsync();
+        for (int i = 0; i < 40 && mtrVm.Hops.Count == 0; i++)
+        {
+            await Task.Delay(100);
+            PumpDispatcher();
+        }
+        if (mtrCb.Text != "127.0.0.1" || mtrVm.Target != "127.0.0.1" || mtrVm.Hops.Count == 0)
+            throw new InvalidOperationException($"MTR Case A failed: cb.Text='{mtrCb.Text}', Target='{mtrVm.Target}', Hops={mtrVm.Hops.Count}, Status='{mtrVm.StatusText}'");
+        mtrVm.Stop();
+        try { await mtrTaskA; } catch { }
+
+        // Case B: existing suggestion at index > 0
+        var existingTarget = mtrVm.TargetSuggestions.LastOrDefault(s => s != "127.0.0.1") ?? "1.1.1.1";
+        mtrCb.Text = existingTarget;
+        PumpDispatcher();
+        var mtrTaskB = mtrVm.StartAsync();
+        await Task.Delay(400);
+        PumpDispatcher();
+        if (mtrCb.Text != existingTarget || mtrVm.Target != existingTarget)
+            throw new InvalidOperationException($"MTR Case B failed: cb.Text='{mtrCb.Text}', Target='{mtrVm.Target}', Expected='{existingTarget}'");
+        mtrVm.Stop();
+        try { await mtrTaskB; } catch { }
+
+        // 2. Ping: type 127.0.0.1 into editable ComboBox and verify it stays intact and gets replies
+        vm.SelectTool("Ping");
+        PumpDispatcher();
+        win.UpdateLayout();
+        PumpDispatcher();
+
+        if (vm.CurrentView is not DependencyObject pingView || vm.CurrentView.DataContext is not PingViewModel pingVm)
+            throw new InvalidOperationException("Failed to resolve PingView.");
+
+        var pingCb = FindEditableComboBox(pingView) ?? throw new InvalidOperationException("PingView ComboBox not found.");
+        pingCb.Text = "127.0.0.1";
+        PumpDispatcher();
+        var pingTask = pingVm.StartAsync();
+        for (int i = 0; i < 30 && pingVm.Replies.Count == 0; i++)
+        {
+            await Task.Delay(100);
+            PumpDispatcher();
+        }
+        if (pingCb.Text != "127.0.0.1" || pingVm.Target != "127.0.0.1" || pingVm.Replies.Count == 0)
+            throw new InvalidOperationException($"Ping failed: cb.Text='{pingCb.Text}', Target='{pingVm.Target}', Replies={pingVm.Replies.Count}");
+        pingVm.Stop();
+        try { await pingTask; } catch { }
+
+        return $"MTR(new=127.0.0.1 hops={mtrVm.Hops.Count}, existing={existingTarget}) & Ping(replies={pingVm.Replies.Count}) ComboBox OK";
+    }
+
+    private static ComboBox? FindEditableComboBox(DependencyObject parent)
+    {
+        int count = VisualTreeHelper.GetChildrenCount(parent);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is ComboBox cb && cb.IsEditable) return cb;
+            var deeper = FindEditableComboBox(child);
+            if (deeper is not null) return deeper;
+        }
+        return null;
+    }
+
     private static void PumpDispatcher()
     {
         var frame = new DispatcherFrame();

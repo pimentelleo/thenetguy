@@ -43,24 +43,28 @@ public partial class App : Application
         mainWindow.StartBackgroundUpdateCheck();
     }
 
-    private void RunSelfCheck()
+    private async void RunSelfCheck()
     {
         var reportPath = Path.Combine(AppServices.Current.Storage.BaseDirectory, "selfcheck.txt");
         try
         {
-            var win = new MainWindow();
+            var win = new MainWindow
+            {
+                Left = -20000,
+                Top = -20000,
+                ShowInTaskbar = false
+            };
             MainWindow = win;
-            win.ShowInTaskbar = false;
-            win.WindowState = WindowState.Minimized;
             win.Show();
 
             var okViews = win.VerifyAllViews();
+            var comboSummary = await win.VerifyMtrAndPingAsync();
             LocalizationService.Instance.ToggleLanguage();
             LocalizationService.Instance.ToggleLanguage();
             ApplyAppTheme("Light");
             ApplyAppTheme(AppServices.Current.Settings.Theme);
 
-            File.WriteAllText(reportPath, $"OK: Verified {okViews.Count} views: {string.Join(", ", okViews)}");
+            File.WriteAllText(reportPath, $"OK: Verified {okViews.Count} views + {comboSummary}");
             win.ForceClose();
             Shutdown(0);
         }
