@@ -128,6 +128,10 @@ public sealed class CoreServicesTests
         var fields = WhoisService.ParseSummaryFields(sample);
         Assert.Contains(fields, kv => kv.Key.Contains("Registrar") && kv.Value == "Example Registrar Inc.");
         Assert.Contains(fields, kv => kv.Key == "Name Servers" && kv.Value.Contains("ns1.example.com"));
+
+        Assert.Equal("google.com", WhoisService.NormalizeWhoisQuery("https://www.google.com/search?q=1"));
+        Assert.Equal("uol.com.br", WhoisService.NormalizeWhoisQuery("www.uol.com.br."));
+        Assert.Equal("8.8.8.8", WhoisService.NormalizeWhoisQuery("8.8.8.8"));
     }
 
     [Fact]

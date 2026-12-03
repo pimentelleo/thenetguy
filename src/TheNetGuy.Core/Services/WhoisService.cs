@@ -19,15 +19,17 @@ public sealed partial class WhoisService
 
     public async Task<WhoisResult> QueryAsync(string input, string? customServer = null, CancellationToken ct = default)
     {
-        var query = PingService.ExtractHost(input).Trim();
+        var query = NormalizeWhoisQuery(input);
         if (string.IsNullOrWhiteSpace(query))
             return new WhoisResult { IsSuccess = false, Error = "Domain or IP address is required." };
 
         var chain = new List<string>();
+        string bestResponse = string.Empty;
+        string bestServer = string.Empty;
+
         try
         {
             string server = !string.IsNullOrWhiteSpace(customServer) ? customServer.Trim() : "whois.iana.org";
-            string rawResponse = string.Empty;
             var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             // Follow WHOIS referrals up to 4 hops (IANA -> Registry -> Registrar / RIR)
@@ -36,10 +38,27 @@ public sealed partial class WhoisService
                 if (!visited.Add(server))
                     break;
 
+                string resp;
+                try
+                {
+                    resp = await QueryTcpWhoisAsync(server, query, ct);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch
+                {
+                    // Keep earlier valid hop response (e.g. Verisign succeeded, registrar server timed out)
+                    break;
+                }
+
                 chain.Add(server);
-                var resp = await QueryTcpWhoisAsync(server, query, ct);
                 if (!string.IsNullOrWhiteSpace(resp))
-                    rawResponse = resp;
+                {
+                    bestResponse = resp;
+                    bestServer = server;
+                }
 
                 if (!string.IsNullOrWhiteSpace(customServer))
                     break;
@@ -51,49 +70,145 @@ public sealed partial class WhoisService
                 server = referral;
             }
 
-            if (!string.IsNullOrWhiteSpace(rawResponse))
+            if (!string.IsNullOrWhiteSpace(bestResponse) &&
+                (!string.Equals(bestServer, "whois.iana.org", StringComparison.OrdinalIgnoreCase) ||
+                 !string.IsNullOrWhiteSpace(customServer)))
             {
                 return new WhoisResult
                 {
                     Query = query,
-                    ServerUsed = chain.LastOrDefault() ?? server,
+                    ServerUsed = bestServer,
                     ServerChain = chain,
                     IsSuccess = true,
-                    RawText = rawResponse,
-                    SummaryFields = ParseSummaryFields(rawResponse)
+                    RawText = bestResponse,
+                    SummaryFields = ParseSummaryFields(bestResponse)
                 };
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             throw;
         }
         catch
         {
-            // Fall through to RDAP fallback (e.g., if corporate firewall blocks TCP port 43)
+            // Fall through to RDAP fallback (e.g., if firewall blocks TCP port 43)
         }
 
-        return await QueryRdapFallbackAsync(query, ct);
+        var rdap = await QueryRdapFallbackAsync(query, ct);
+        if (rdap.IsSuccess)
+            return rdap;
+
+        // If RDAP also failed but IANA returned something useful, return IANA's response
+        if (!string.IsNullOrWhiteSpace(bestResponse))
+        {
+            return new WhoisResult
+            {
+                Query = query,
+                ServerUsed = bestServer,
+                ServerChain = chain,
+                IsSuccess = true,
+                RawText = bestResponse,
+                SummaryFields = ParseSummaryFields(bestResponse)
+            };
+        }
+
+        return rdap;
+    }
+
+    public static string NormalizeWhoisQuery(string input)
+    {
+        var q = PingService.ExtractHost(input).Trim().TrimEnd('.');
+        if (string.IsNullOrWhiteSpace(q))
+            return string.Empty;
+
+        if (!IPAddress.TryParse(q, out _) &&
+            q.StartsWith("www.", StringComparison.OrdinalIgnoreCase) &&
+            q.Count(c => c == '.') >= 2)
+        {
+            q = q[4..];
+        }
+        return q;
     }
 
     private static async Task<string> QueryTcpWhoisAsync(string server, string query, CancellationToken ct)
     {
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(8000);
-        using var client = new TcpClient();
-        await client.ConnectAsync(server, 43, cts.Token);
+        var addresses = await Dns.GetHostAddressesAsync(server, ct);
+        if (addresses.Length == 0)
+            throw new SocketException((int)SocketError.HostNotFound);
 
-        await using var stream = client.GetStream();
-        var formattedQuery = server.Contains("arin.net", StringComparison.OrdinalIgnoreCase)
-            ? $"n + {query}\r\n"
-            : $"{query}\r\n";
+        // Prefer IPv4 first: many dual-stack ISPs drop TCP/43 over IPv6 while IPv4 responds in <200ms
+        var ordered = addresses
+            .OrderBy(a => a.AddressFamily == AddressFamily.InterNetwork ? 0 : 1)
+            .ToArray();
 
-        var reqBytes = Encoding.UTF8.GetBytes(formattedQuery);
-        await stream.WriteAsync(reqBytes, cts.Token);
-        await stream.FlushAsync(cts.Token);
+        TcpClient? connectedClient = null;
+        Exception? lastConnectError = null;
 
-        using var reader = new StreamReader(stream, Encoding.UTF8);
-        return await reader.ReadToEndAsync(cts.Token);
+        foreach (var addr in ordered)
+        {
+            ct.ThrowIfCancellationRequested();
+            var candidate = new TcpClient(addr.AddressFamily);
+            using var connectCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            connectCts.CancelAfter(3500);
+            try
+            {
+                await candidate.ConnectAsync(addr, 43, connectCts.Token);
+                connectedClient = candidate;
+                break;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                candidate.Dispose();
+                throw;
+            }
+            catch (Exception ex)
+            {
+                candidate.Dispose();
+                lastConnectError = ex;
+            }
+        }
+
+        if (connectedClient is null)
+            throw lastConnectError ?? new TimeoutException($"Unable to connect to {server}:43.");
+
+        using (connectedClient)
+        await using (var stream = connectedClient.GetStream())
+        {
+            using var ioCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            ioCts.CancelAfter(6000);
+
+            string formattedQuery = server switch
+            {
+                var s when s.Contains("arin.net", StringComparison.OrdinalIgnoreCase) => $"n + {query}\r\n",
+                var s when s.Contains("verisign-grs.com", StringComparison.OrdinalIgnoreCase) => $"domain {query}\r\n",
+                _ => $"{query}\r\n"
+            };
+
+            var reqBytes = Encoding.UTF8.GetBytes(formattedQuery);
+            await stream.WriteAsync(reqBytes, ioCts.Token);
+            await stream.FlushAsync(ioCts.Token);
+
+            using var ms = new MemoryStream();
+            var buf = new byte[4096];
+            int read;
+            while ((read = await stream.ReadAsync(buf, ioCts.Token)) > 0)
+                ms.Write(buf, 0, read);
+
+            return DecodeWhoisText(ms.ToArray());
+        }
+    }
+
+    private static string DecodeWhoisText(byte[] bytes)
+    {
+        try
+        {
+            return new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true).GetString(bytes);
+        }
+        catch (DecoderFallbackException)
+        {
+            // Some registries (e.g. whois.registro.br) send ISO-8859-1 (Latin-1)
+            return Encoding.Latin1.GetString(bytes);
+        }
     }
 
     public static string? ExtractReferralServer(string response)
@@ -200,15 +315,16 @@ public sealed partial class WhoisService
             }
 
             using var doc = JsonDocument.Parse(body);
-            var formatted = JsonSerializer.Serialize(doc.RootElement, new JsonSerializerOptions { WriteIndented = true });
+            var root = doc.RootElement;
+            var formatted = JsonSerializer.Serialize(root, new JsonSerializerOptions { WriteIndented = true });
             var summary = new List<KeyValuePair<string, string>>();
-            if (doc.RootElement.TryGetProperty("ldhName", out var ldh))
+            if (root.TryGetProperty("ldhName", out var ldh))
                 summary.Add(new("Domain", ldh.GetString() ?? query));
-            if (doc.RootElement.TryGetProperty("name", out var name))
+            if (root.TryGetProperty("name", out var name))
                 summary.Add(new("NetName", name.GetString() ?? ""));
-            if (doc.RootElement.TryGetProperty("country", out var ctry))
+            if (root.TryGetProperty("country", out var ctry))
                 summary.Add(new("Country", ctry.GetString() ?? ""));
-            if (doc.RootElement.TryGetProperty("events", out var events) && events.ValueKind == JsonValueKind.Array)
+            if (root.TryGetProperty("events", out var events) && events.ValueKind == JsonValueKind.Array)
             {
                 foreach (var ev in events.EnumerateArray())
                 {
@@ -217,6 +333,16 @@ public sealed partial class WhoisService
                     if (!string.IsNullOrEmpty(action) && !string.IsNullOrEmpty(date))
                         summary.Add(new(action, date));
                 }
+            }
+            if (root.TryGetProperty("nameservers", out var nss) && nss.ValueKind == JsonValueKind.Array)
+            {
+                var nsList = nss.EnumerateArray()
+                    .Select(n => n.TryGetProperty("ldhName", out var l) ? l.GetString() : null)
+                    .Where(s => !string.IsNullOrWhiteSpace(s))
+                    .Take(6)
+                    .ToList();
+                if (nsList.Count > 0)
+                    summary.Add(new("Name Servers", string.Join(", ", nsList)));
             }
 
             return new WhoisResult
@@ -229,6 +355,10 @@ public sealed partial class WhoisService
                 RawText = formatted,
                 SummaryFields = summary
             };
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {
