@@ -21,18 +21,18 @@
         <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
             <StackPanel>
                 <WrapPanel VerticalAlignment="Center" Margin="0,0,0,8">
-                    <ui:TextBox Width="160" Margin="0,0,8,0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Device Name" />
-                    <ui:TextBox Width="175" Margin="0,0,8,0" Text="{Binding MacAddress, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="AA:BB:CC:DD:EE:FF" FontFamily="Consolas" />
-                    <ui:TextBox Width="145" Margin="0,0,8,0" Text="{Binding BroadcastAddress, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="255.255.255.255" FontFamily="Consolas" />
-                    <ui:TextBox Width="60" Margin="0,0,8,0" Text="{Binding Port}" ToolTip="UDP Port (7 or 9)" />
-                    <ui:TextBox Width="130" Margin="0,0,8,0" Text="{Binding IpForCheck, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="IP (optional)" />
-                    <ui:Button Command="{Binding SendQuickCommand}" Appearance="Primary" Margin="0,0,6,0">
+                    <ui:TextBox Width="160" Margin="0,2,8,2" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Device Name" />
+                    <ui:TextBox Width="175" Margin="0,2,8,2" Text="{Binding MacAddress, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="AA:BB:CC:DD:EE:FF" FontFamily="Consolas" />
+                    <ui:TextBox Width="145" Margin="0,2,8,2" Text="{Binding BroadcastAddress, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="255.255.255.255" FontFamily="Consolas" />
+                    <ui:TextBox Width="70" Style="{StaticResource CompactNumericTextBoxStyle}" Margin="0,2,8,2" Text="{Binding Port}" ToolTip="UDP Port (7 or 9)" />
+                    <ui:TextBox Width="130" Margin="0,2,8,2" Text="{Binding IpForCheck, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="IP (optional)" />
+                    <ui:Button Command="{Binding SendQuickCommand}" Appearance="Primary" Margin="0,2,6,2">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Power24" FontSize="15" Margin="0,0,6,0" />
                             <TextBlock Text="{Binding [Btn_Wake], Source={x:Static svc:LocalizationService.Instance}}" />
                         </StackPanel>
                     </ui:Button>
-                    <ui:Button Command="{Binding AddDeviceCommand}" Appearance="Secondary" Content="{Binding [Btn_Save], Source={x:Static svc:LocalizationService.Instance}}" />
+                    <ui:Button Command="{Binding AddDeviceCommand}" Appearance="Secondary" Margin="0,2,0,2" Content="{Binding [Btn_Save], Source={x:Static svc:LocalizationService.Instance}}" />
                 </WrapPanel>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="SecureOn (optional hex):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,6,0" />

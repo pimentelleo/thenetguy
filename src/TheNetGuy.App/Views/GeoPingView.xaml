@@ -26,17 +26,17 @@
 
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
             <WrapPanel VerticalAlignment="Center">
-                <ui:TextBox Width="220" Margin="0,0,8,0" Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="domain.com or IP" KeyDown="Target_KeyDown" />
-                <ComboBox Width="185" Margin="0,0,8,0" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" />
-                <ui:TextBox Width="210" Margin="0,0,8,0" Text="{Binding CustomLocations, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Custom (e.g. BR, US, DE, JP)" />
-                <ui:Button Command="{Binding RunGeoPingCommand}" Appearance="Primary" Margin="0,0,6,0"
+                <ui:TextBox Width="220" Margin="0,2,8,2" Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="domain.com or IP" KeyDown="Target_KeyDown" />
+                <ComboBox MinWidth="215" Margin="0,2,8,2" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" />
+                <ui:TextBox Width="210" Margin="0,2,8,2" Text="{Binding CustomLocations, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Custom (e.g. BR, US, DE, JP)" />
+                <ui:Button Command="{Binding RunGeoPingCommand}" Appearance="Primary" Margin="0,2,6,2"
                            IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="Globe24" FontSize="15" Margin="0,0,6,0" />
                         <TextBlock Text="{Binding [Btn_Start], Source={x:Static svc:LocalizationService.Instance}}" />
                     </StackPanel>
                 </ui:Button>
-                <ui:Button Command="{Binding StopCommand}" Appearance="Danger" IsEnabled="{Binding IsRunning}"
+                <ui:Button Command="{Binding StopCommand}" Appearance="Danger" Margin="0,2,0,2" IsEnabled="{Binding IsRunning}"
                            Content="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
             </WrapPanel>
         </Border>

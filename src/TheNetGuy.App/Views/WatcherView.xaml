@@ -54,18 +54,18 @@
         <!-- Add Target Bar -->
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
             <WrapPanel VerticalAlignment="Center">
-                <ui:TextBox Width="150" Margin="0,0,8,0" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Name (e.g. Router)" />
-                <ui:TextBox Width="220" Margin="0,0,8,0" Text="{Binding NewHost, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Host / IP / https://..." />
-                <ComboBox Width="90" Margin="0,0,8,0" ItemsSource="{Binding CheckTypes}" SelectedItem="{Binding SelectedCheckType}" />
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                <ui:TextBox Width="150" Margin="0,2,8,2" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Name (e.g. Router)" />
+                <ui:TextBox Width="220" Margin="0,2,8,2" Text="{Binding NewHost, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Host / IP / https://..." />
+                <ComboBox MinWidth="110" Margin="0,2,8,2" ItemsSource="{Binding CheckTypes}" SelectedItem="{Binding SelectedCheckType}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,8,2">
                     <TextBlock Text="Port/HTTP:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <ui:TextBox Width="64" Text="{Binding NewPort, UpdateSourceTrigger=PropertyChanged}" />
+                    <ui:TextBox Width="76" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding NewPort, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,8,2">
                     <TextBlock Text="Int (s):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <ui:TextBox Width="56" Text="{Binding NewIntervalSeconds, UpdateSourceTrigger=PropertyChanged}" />
+                    <ui:TextBox Width="68" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding NewIntervalSeconds, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
-                <ui:Button Command="{Binding AddTargetCommand}" Appearance="Primary">
+                <ui:Button Command="{Binding AddTargetCommand}" Appearance="Primary" Margin="0,2,0,2">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="Add24" FontSize="15" Margin="0,0,5,0" />
                         <TextBlock Text="{Binding [Btn_Add], Source={x:Static svc:LocalizationService.Instance}}" />

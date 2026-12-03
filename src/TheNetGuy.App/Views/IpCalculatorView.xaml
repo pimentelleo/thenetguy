@@ -31,7 +31,7 @@
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                 <ui:TextBox Width="180" Text="{Binding Ipv4Input, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,0,8,0" />
                                 <TextBlock Text="/" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                <ui:TextBox Width="52" Text="{Binding Ipv4Prefix, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,0,12,0" />
+                                <ui:TextBox Width="66" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding Ipv4Prefix, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,0,12,0" />
                             </StackPanel>
                             <Slider Grid.Column="1" Minimum="0" Maximum="32" Value="{Binding Ipv4Prefix}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Margin="0,0,12,0" />
                             <StackPanel Grid.Column="2" Orientation="Horizontal">
@@ -112,7 +112,7 @@
                             <Grid Grid.Row="0" Margin="0,0,0,6">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="Subnet Splitter — Target Prefix /" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <ui:TextBox Width="52" Text="{Binding SplitTargetPrefix, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
+                                    <ui:TextBox Width="66" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding SplitTargetPrefix, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
                                 </StackPanel>
                                 <ui:Button Command="{Binding ExportSplitsCommand}" Appearance="Transparent" HorizontalAlignment="Right"
                                            Content="{Binding [Btn_Export], Source={x:Static svc:LocalizationService.Instance}}" />
@@ -145,7 +145,7 @@
                             <ui:TextBox Grid.Column="0" Text="{Binding Ipv6Input, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,0,8,0" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
                                 <TextBlock Text="/" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                <ui:TextBox Width="58" Text="{Binding Ipv6Prefix, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
+                                <ui:TextBox Width="70" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding Ipv6Prefix, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
                             </StackPanel>
                             <Slider Grid.Column="2" Minimum="0" Maximum="128" Value="{Binding Ipv6Prefix}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
                         </Grid>

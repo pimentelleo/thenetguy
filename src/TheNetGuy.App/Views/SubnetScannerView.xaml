@@ -21,18 +21,18 @@
 
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,8">
             <WrapPanel VerticalAlignment="Center">
-                <ComboBox Width="220" Margin="0,0,8,0" ItemsSource="{Binding SubnetSuggestions}"
+                <ComboBox Width="220" Margin="0,2,8,2" ItemsSource="{Binding SubnetSuggestions}"
                           Text="{Binding TargetRange, UpdateSourceTrigger=PropertyChanged}" IsEditable="True" />
-                <TextBlock Text="Threads:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                <ui:TextBox Width="52" Text="{Binding Concurrency}" Margin="0,0,8,0" />
-                <TextBlock Text="Timeout:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                <ui:TextBox Width="60" Text="{Binding TimeoutMs}" Margin="0,0,10,0" />
-                <CheckBox IsChecked="{Binding ResolveHostnames}" Content="{Binding [Lbl_ResolveDns], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                <CheckBox IsChecked="{Binding ProbePorts}" Content="{Binding [Lbl_QuickPorts], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                <ui:Button Command="{Binding StartScanCommand}" Appearance="Primary" Margin="0,0,6,0"
+                <TextBlock Text="Threads:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                <ui:TextBox Width="68" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding Concurrency}" Margin="0,2,8,2" />
+                <TextBlock Text="Timeout:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                <ui:TextBox Width="76" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding TimeoutMs}" Margin="0,2,10,2" />
+                <CheckBox IsChecked="{Binding ResolveHostnames}" Content="{Binding [Lbl_ResolveDns], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,2,10,2" />
+                <CheckBox IsChecked="{Binding ProbePorts}" Content="{Binding [Lbl_QuickPorts], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,2,10,2" />
+                <ui:Button Command="{Binding StartScanCommand}" Appearance="Primary" Margin="0,2,6,2"
                            IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBool}}"
                            Content="{Binding [Btn_Scan], Source={x:Static svc:LocalizationService.Instance}}" />
-                <ui:Button Command="{Binding StopScanCommand}" Appearance="Danger" IsEnabled="{Binding IsScanning}"
+                <ui:Button Command="{Binding StopScanCommand}" Appearance="Danger" Margin="0,2,0,2" IsEnabled="{Binding IsScanning}"
                            Content="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
             </WrapPanel>
         </Border>

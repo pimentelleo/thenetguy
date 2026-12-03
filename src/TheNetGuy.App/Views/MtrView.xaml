@@ -37,43 +37,43 @@
                 <WrapPanel VerticalAlignment="Center" Margin="0,0,0,8">
                     <ComboBox ItemsSource="{Binding TargetSuggestions}"
                               Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="True" Width="230" Margin="0,0,8,0"
+                              IsEditable="True" Width="230" Margin="0,2,8,2"
                               KeyDown="Target_KeyDown" />
-                    <ComboBox ItemsSource="{Binding Protocols}" SelectedItem="{Binding SelectedProtocol}" Width="82" Margin="0,0,8,0" />
-                    <StackPanel Orientation="Horizontal" Visibility="{Binding IsTcp, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0">
+                    <ComboBox ItemsSource="{Binding Protocols}" SelectedItem="{Binding SelectedProtocol}" MinWidth="105" Margin="0,2,8,2" />
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding IsTcp, Converter={StaticResource BoolToVis}}" Margin="0,2,8,2">
                         <TextBlock Text="Port:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                        <ui:TextBox Width="60" Text="{Binding TcpPort, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBox Width="74" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding TcpPort, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
-                    <ComboBox ItemsSource="{Binding IpVersions}" SelectedItem="{Binding SelectedIpVersion}" Width="78" Margin="0,0,8,0" />
-                    <ui:Button Command="{Binding StartCommand}" Appearance="Primary" Margin="0,0,6,0"
+                    <ComboBox ItemsSource="{Binding IpVersions}" SelectedItem="{Binding SelectedIpVersion}" MinWidth="105" Margin="0,2,8,2" />
+                    <ui:Button Command="{Binding StartCommand}" Appearance="Primary" Margin="0,2,6,2"
                                IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Play24" FontSize="14" Margin="0,0,5,0" />
                             <TextBlock Text="{Binding [Btn_Start], Source={x:Static svc:LocalizationService.Instance}}" />
                         </StackPanel>
                     </ui:Button>
-                    <ui:Button Command="{Binding StopCommand}" Appearance="Danger" Margin="0,0,6,0"
+                    <ui:Button Command="{Binding StopCommand}" Appearance="Danger" Margin="0,2,6,2"
                                IsEnabled="{Binding IsRunning}">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Stop24" FontSize="14" Margin="0,0,5,0" />
                             <TextBlock Text="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
                         </StackPanel>
                     </ui:Button>
-                    <ui:Button Command="{Binding ResetStatsCommand}" Appearance="Secondary" Content="Reset" ToolTip="Reset Sent / Loss / RTT counters" />
+                    <ui:Button Command="{Binding ResetStatsCommand}" Appearance="Secondary" Margin="0,2,0,2" Content="Reset" ToolTip="Reset Sent / Loss / RTT counters" />
                 </WrapPanel>
 
                 <!-- Options Row -->
                 <WrapPanel VerticalAlignment="Center">
-                    <TextBlock Text="Interval (ms):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <ui:TextBox Width="62" Text="{Binding IntervalMs}" Margin="0,0,10,0" />
-                    <TextBlock Text="Size (B):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <ui:TextBox Width="54" Text="{Binding PacketSize}" Margin="0,0,10,0" />
-                    <TextBlock Text="Max Hops:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <ui:TextBox Width="48" Text="{Binding MaxHops}" Margin="0,0,10,0" />
-                    <TextBlock Text="Timeout:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <ui:TextBox Width="58" Text="{Binding TimeoutMs}" Margin="0,0,12,0" />
-                    <CheckBox IsChecked="{Binding ResolveHostnames}" Content="rDNS" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="Toggle reverse DNS hostname resolution live" />
-                    <CheckBox IsChecked="{Binding EnrichGeoIp}" Content="{Binding [Lbl_GeoIp], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" />
+                    <TextBlock Text="Interval (ms):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                    <ui:TextBox Width="78" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding IntervalMs}" Margin="0,2,10,2" />
+                    <TextBlock Text="Size (B):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                    <ui:TextBox Width="68" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding PacketSize}" Margin="0,2,10,2" />
+                    <TextBlock Text="Max Hops:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                    <ui:TextBox Width="64" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding MaxHops}" Margin="0,2,10,2" />
+                    <TextBlock Text="Timeout:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                    <ui:TextBox Width="78" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding TimeoutMs}" Margin="0,2,12,2" />
+                    <CheckBox IsChecked="{Binding ResolveHostnames}" Content="rDNS" VerticalAlignment="Center" Margin="0,2,12,2" ToolTip="Toggle reverse DNS hostname resolution live" />
+                    <CheckBox IsChecked="{Binding EnrichGeoIp}" Content="{Binding [Lbl_GeoIp], Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,2,0,2" />
                 </WrapPanel>
             </StackPanel>
         </Border>

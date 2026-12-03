@@ -19,11 +19,11 @@
 
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
             <WrapPanel VerticalAlignment="Center">
-                <ui:TextBox Width="220" Margin="0,0,8,0" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Domain or IP (for PTR)" KeyDown="Query_KeyDown" />
-                <ComboBox Width="90" Margin="0,0,8,0" ItemsSource="{Binding RecordTypes}" SelectedItem="{Binding SelectedRecordType}" />
-                <ComboBox Width="195" Margin="0,0,8,0" ItemsSource="{Binding PresetServerLabels}" SelectedItem="{Binding SelectedServerPreset}" />
-                <ui:TextBox Width="145" Margin="0,0,8,0" Text="{Binding CustomServerIp, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Custom DNS IP" />
-                <ui:Button Command="{Binding LookupCommand}" Appearance="Primary" IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
+                <ui:TextBox Width="220" Margin="0,2,8,2" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Domain or IP (for PTR)" KeyDown="Query_KeyDown" />
+                <ComboBox MinWidth="115" Margin="0,2,8,2" ItemsSource="{Binding RecordTypes}" SelectedItem="{Binding SelectedRecordType}" />
+                <ComboBox MinWidth="240" Margin="0,2,8,2" ItemsSource="{Binding PresetServerLabels}" SelectedItem="{Binding SelectedServerPreset}" />
+                <ui:TextBox Width="155" Margin="0,2,8,2" Text="{Binding CustomServerIp, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Custom DNS IP" />
+                <ui:Button Command="{Binding LookupCommand}" Appearance="Primary" Margin="0,2,0,2" IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="Database24" FontSize="15" Margin="0,0,6,0" />
                         <TextBlock Text="{Binding [Btn_Query], Source={x:Static svc:LocalizationService.Instance}}" />

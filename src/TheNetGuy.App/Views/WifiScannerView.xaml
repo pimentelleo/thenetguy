@@ -31,15 +31,15 @@
 
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
             <WrapPanel VerticalAlignment="Center">
-                <ComboBox Width="110" ItemsSource="{Binding Bands}" SelectedItem="{Binding SelectedBand}" Margin="0,0,10,0" />
-                <ui:Button Command="{Binding RescanCommand}" Appearance="Primary" Margin="0,0,10,0"
+                <ComboBox MinWidth="130" ItemsSource="{Binding Bands}" SelectedItem="{Binding SelectedBand}" Margin="0,2,10,2" />
+                <ui:Button Command="{Binding RescanCommand}" Appearance="Primary" Margin="0,2,10,2"
                            IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBool}}">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="Wifi124" FontSize="15" Margin="0,0,6,0" />
                         <TextBlock Text="{Binding [Btn_Scan], Source={x:Static svc:LocalizationService.Instance}}" />
                     </StackPanel>
                 </ui:Button>
-                <CheckBox IsChecked="{Binding AutoRefresh}" Content="Auto Refresh (6s)" VerticalAlignment="Center" />
+                <CheckBox IsChecked="{Binding AutoRefresh}" Content="Auto Refresh (6s)" VerticalAlignment="Center" Margin="0,2,0,2" />
             </WrapPanel>
         </Border>
 

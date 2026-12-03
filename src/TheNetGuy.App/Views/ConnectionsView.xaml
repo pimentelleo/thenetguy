@@ -21,12 +21,12 @@
 
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
             <WrapPanel VerticalAlignment="Center">
-                <ComboBox Width="95" Margin="0,0,8,0" ItemsSource="{Binding ProtocolFilters}" SelectedItem="{Binding SelectedProtocol}" />
-                <ComboBox Width="135" Margin="0,0,8,0" ItemsSource="{Binding StateFilters}" SelectedItem="{Binding SelectedState}" />
-                <ui:TextBox Width="230" Margin="0,0,10,0" Text="{Binding SearchFilter, UpdateSourceTrigger=PropertyChanged}"
+                <ComboBox MinWidth="115" Margin="0,2,8,2" ItemsSource="{Binding ProtocolFilters}" SelectedItem="{Binding SelectedProtocol}" />
+                <ComboBox MinWidth="165" Margin="0,2,8,2" ItemsSource="{Binding StateFilters}" SelectedItem="{Binding SelectedState}" />
+                <ui:TextBox Width="230" Margin="0,2,10,2" Text="{Binding SearchFilter, UpdateSourceTrigger=PropertyChanged}"
                             PlaceholderText="Filter process, PID, IP, port..." ClearButtonEnabled="True" />
-                <CheckBox IsChecked="{Binding AutoRefresh}" Content="Auto (2s)" VerticalAlignment="Center" Margin="0,0,10,0" />
-                <ui:Button Command="{Binding RefreshCommand}" Appearance="Primary" Content="{Binding [Btn_Refresh], Source={x:Static svc:LocalizationService.Instance}}" />
+                <CheckBox IsChecked="{Binding AutoRefresh}" Content="Auto (2s)" VerticalAlignment="Center" Margin="0,2,10,2" />
+                <ui:Button Command="{Binding RefreshCommand}" Appearance="Primary" Margin="0,2,0,2" Content="{Binding [Btn_Refresh], Source={x:Static svc:LocalizationService.Instance}}" />
             </WrapPanel>
         </Border>
 

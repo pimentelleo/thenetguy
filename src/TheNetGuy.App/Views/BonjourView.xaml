@@ -20,15 +20,15 @@
 
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
             <WrapPanel VerticalAlignment="Center">
-                <ui:TextBox Width="230" Margin="0,0,8,0" Text="{Binding CustomServiceType, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Service type (blank = all, e.g. _http._tcp)" />
-                <TextBlock Text="Listen (s):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,5,0" />
-                <ui:TextBox Width="52" Text="{Binding ListenSeconds}" Margin="0,0,10,0" />
-                <ui:Button Command="{Binding ScanCommand}" Appearance="Primary" Margin="0,0,6,0"
+                <ui:TextBox Width="230" Margin="0,2,8,2" Text="{Binding CustomServiceType, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Service type (blank = all, e.g. _http._tcp)" />
+                <TextBlock Text="Listen (s):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,5,2" />
+                <ui:TextBox Width="64" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding ListenSeconds}" Margin="0,2,10,2" />
+                <ui:Button Command="{Binding ScanCommand}" Appearance="Primary" Margin="0,2,6,2"
                            IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBool}}"
                            Content="{Binding [Btn_Scan], Source={x:Static svc:LocalizationService.Instance}}" />
-                <ui:Button Command="{Binding StopCommand}" Appearance="Danger" Margin="0,0,12,0" IsEnabled="{Binding IsScanning}"
+                <ui:Button Command="{Binding StopCommand}" Appearance="Danger" Margin="0,2,12,2" IsEnabled="{Binding IsScanning}"
                            Content="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
-                <ui:TextBox Width="180" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
+                <ui:TextBox Width="180" Margin="0,2,0,2" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
                             PlaceholderText="{Binding [Lbl_Filter], Source={x:Static svc:LocalizationService.Instance}}" ClearButtonEnabled="True" />
             </WrapPanel>
         </Border>
