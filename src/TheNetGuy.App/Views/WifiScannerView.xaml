@@ -114,16 +114,16 @@
         <!-- AP Table -->
         <DataGrid Grid.Row="4" ItemsSource="{Binding AccessPoints}" SelectedItem="{Binding SelectedAp}" Style="{StaticResource CleanDataGridStyle}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="SSID" Binding="{Binding DisplaySsid}" Width="160" />
-                <DataGridTextColumn Header="BSSID (MAC)" Binding="{Binding Bssid}" Width="135" />
-                <DataGridTextColumn Header="RSSI (dBm)" Binding="{Binding RssiDbm}" Width="82" />
-                <DataGridTextColumn Header="Signal %" Binding="{Binding SignalQuality, StringFormat={}{0}%}" Width="70" />
-                <DataGridTextColumn Header="Ch" Binding="{Binding Channel}" Width="48" />
-                <DataGridTextColumn Header="Band" Binding="{Binding Band}" Width="68" />
-                <DataGridTextColumn Header="Width" Binding="{Binding ChannelWidthMhz, StringFormat={}{0} MHz}" Width="68" />
-                <DataGridTextColumn Header="PHY" Binding="{Binding PhyType}" Width="130" />
-                <DataGridTextColumn Header="Security" Binding="{Binding Security}" Width="150" />
-                <DataGridTextColumn Header="Vendor (OUI)" Binding="{Binding Vendor}" Width="*" />
+                <DataGridTextColumn Header="SSID" Binding="{Binding DisplaySsid}" Width="160" MinWidth="110" />
+                <DataGridTextColumn Header="BSSID (MAC)" Binding="{Binding Bssid}" Width="135" MinWidth="115" />
+                <DataGridTextColumn Header="RSSI (dBm)" Binding="{Binding RssiDbm}" Width="88" MinWidth="85" />
+                <DataGridTextColumn Header="Signal %" Binding="{Binding SignalQuality, StringFormat={}{0}%}" Width="74" MinWidth="72" />
+                <DataGridTextColumn Header="Ch" Binding="{Binding Channel}" Width="48" MinWidth="44" />
+                <DataGridTextColumn Header="Band" Binding="{Binding Band}" Width="68" MinWidth="58" />
+                <DataGridTextColumn Header="Width" Binding="{Binding ChannelWidthMhz, StringFormat={}{0} MHz}" Width="68" MinWidth="60" />
+                <DataGridTextColumn Header="PHY" Binding="{Binding PhyType}" Width="130" MinWidth="90" />
+                <DataGridTextColumn Header="Security" Binding="{Binding Security}" Width="150" MinWidth="100" />
+                <DataGridTextColumn Header="Vendor (OUI)" Binding="{Binding Vendor}" Width="*" MinWidth="110" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

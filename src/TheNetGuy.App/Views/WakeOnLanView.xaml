@@ -36,7 +36,7 @@
                 </WrapPanel>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="SecureOn (optional hex):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <ui:TextBox Width="150" Text="{Binding SecureOnPassword, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="00:11:22:33:44:55" FontFamily="Consolas" Margin="0,0,14,0" />
+                    <ui:TextBox Width="175" Text="{Binding SecureOnPassword, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="00:11:22:33:44:55" FontFamily="Consolas" Margin="0,0,14,0" />
                     <TextBlock Text="{Binding VendorPreview}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Foreground="#0EA5E9" />
                 </StackPanel>
             </StackPanel>
@@ -44,12 +44,12 @@
 
         <DataGrid Grid.Row="2" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" Style="{StaticResource CleanDataGridStyle}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Device Name" Binding="{Binding Name}" Width="170" />
-                <DataGridTextColumn Header="MAC Address" Binding="{Binding MacAddress}" Width="145" />
-                <DataGridTextColumn Header="Vendor" Binding="{Binding Vendor}" Width="*" />
-                <DataGridTextColumn Header="Broadcast" Binding="{Binding BroadcastAddress}" Width="125" />
-                <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="55" />
-                <DataGridTextColumn Header="Last Woken" Binding="{Binding LastWokenAt, StringFormat=yyyy-MM-dd HH:mm}" Width="125" />
+                <DataGridTextColumn Header="Device Name" Binding="{Binding Name}" Width="170" MinWidth="110" />
+                <DataGridTextColumn Header="MAC Address" Binding="{Binding MacAddress}" Width="145" MinWidth="120" />
+                <DataGridTextColumn Header="Vendor" Binding="{Binding Vendor}" Width="*" MinWidth="90" />
+                <DataGridTextColumn Header="Broadcast" Binding="{Binding BroadcastAddress}" Width="125" MinWidth="105" />
+                <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="58" MinWidth="54" />
+                <DataGridTextColumn Header="Last Woken" Binding="{Binding LastWokenAt, StringFormat=yyyy-MM-dd HH:mm}" Width="125" MinWidth="105" />
                 <DataGridTemplateColumn Header="Actions" Width="190">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>

@@ -89,12 +89,12 @@
 
             <DataGrid Grid.Column="0" ItemsSource="{Binding Intervals}" Style="{StaticResource CleanDataGridStyle}">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Interval" Binding="{Binding IntervalDisplay}" Width="105" />
-                    <DataGridTextColumn Header="Transfer" Binding="{Binding TransferDisplay}" Width="95" />
-                    <DataGridTextColumn Header="Bandwidth (Mbps)" Binding="{Binding Mbps, StringFormat=F2}" Width="125" />
-                    <DataGridTextColumn Header="Jitter (ms)" Binding="{Binding JitterMs, StringFormat=F2}" Width="80" />
-                    <DataGridTextColumn Header="Loss %" Binding="{Binding LostPercent, StringFormat=F1}" Width="65" />
-                    <DataGridTextColumn Header="Engine" Binding="{Binding Engine}" Width="*" />
+                    <DataGridTextColumn Header="Interval" Binding="{Binding IntervalDisplay}" Width="105" MinWidth="85" />
+                    <DataGridTextColumn Header="Transfer" Binding="{Binding TransferDisplay}" Width="95" MinWidth="80" />
+                    <DataGridTextColumn Header="Bandwidth (Mbps)" Binding="{Binding Mbps, StringFormat=F2}" Width="130" MinWidth="126" />
+                    <DataGridTextColumn Header="Jitter (ms)" Binding="{Binding JitterMs, StringFormat=F2}" Width="84" MinWidth="80" />
+                    <DataGridTextColumn Header="Loss %" Binding="{Binding LostPercent, StringFormat=F1}" Width="68" MinWidth="64" />
+                    <DataGridTextColumn Header="Engine" Binding="{Binding Engine}" Width="*" MinWidth="75" />
                 </DataGrid.Columns>
             </DataGrid>
 

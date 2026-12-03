@@ -52,13 +52,13 @@
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="130" />
-                <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="190" />
-                <DataGridTextColumn Header="MAC Address" Binding="{Binding MacAddress}" Width="140" />
-                <DataGridTextColumn Header="Vendor" Binding="{Binding Vendor}" Width="*" />
-                <DataGridTextColumn Header="RTT (ms)" Binding="{Binding LatencyMs, StringFormat=F1}" Width="75" />
-                <DataGridTextColumn Header="Ports" Binding="{Binding OpenPortsDisplay}" Width="110" />
-                <DataGridTextColumn Header="Method" Binding="{Binding DiscoveryMethod}" Width="90" />
+                <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="130" MinWidth="105" />
+                <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="190" MinWidth="120" />
+                <DataGridTextColumn Header="MAC Address" Binding="{Binding MacAddress}" Width="140" MinWidth="115" />
+                <DataGridTextColumn Header="Vendor" Binding="{Binding Vendor}" Width="*" MinWidth="95" />
+                <DataGridTextColumn Header="RTT (ms)" Binding="{Binding LatencyMs, StringFormat=F1}" Width="76" MinWidth="74" />
+                <DataGridTextColumn Header="Ports" Binding="{Binding OpenPortsDisplay}" Width="110" MinWidth="78" />
+                <DataGridTextColumn Header="Method" Binding="{Binding DiscoveryMethod}" Width="90" MinWidth="78" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

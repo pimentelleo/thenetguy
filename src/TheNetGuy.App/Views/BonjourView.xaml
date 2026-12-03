@@ -20,7 +20,7 @@
 
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
             <WrapPanel VerticalAlignment="Center">
-                <ui:TextBox Width="230" Margin="0,2,8,2" Text="{Binding CustomServiceType, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Service type (blank = all, e.g. _http._tcp)" />
+                <ui:TextBox Width="295" Margin="0,2,8,2" Text="{Binding CustomServiceType, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Service type (blank = all, e.g. _http._tcp)" />
                 <TextBlock Text="Listen (s):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,5,2" />
                 <ui:TextBox Width="64" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding ListenSeconds}" Margin="0,2,10,2" />
                 <ui:Button Command="{Binding ScanCommand}" Appearance="Primary" Margin="0,2,6,2"
@@ -41,12 +41,12 @@
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Service Type" Binding="{Binding ServiceType}" Width="165" />
-                <DataGridTextColumn Header="Instance Name" Binding="{Binding InstanceName}" Width="190" />
-                <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="170" />
-                <DataGridTextColumn Header="IP Address(es)" Binding="{Binding AllIpsDisplay}" Width="150" />
-                <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="65" />
-                <DataGridTextColumn Header="TXT Records" Binding="{Binding TxtDisplay}" Width="*" />
+                <DataGridTextColumn Header="Service Type" Binding="{Binding ServiceType}" Width="165" MinWidth="115" />
+                <DataGridTextColumn Header="Instance Name" Binding="{Binding InstanceName}" Width="190" MinWidth="115" />
+                <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="170" MinWidth="110" />
+                <DataGridTextColumn Header="IP Address(es)" Binding="{Binding AllIpsDisplay}" Width="150" MinWidth="110" />
+                <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="65" MinWidth="56" />
+                <DataGridTextColumn Header="TXT Records" Binding="{Binding TxtDisplay}" Width="*" MinWidth="105" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

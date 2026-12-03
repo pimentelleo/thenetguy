@@ -122,24 +122,24 @@
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Nr" Binding="{Binding HopNumber}" Width="42" />
-                <DataGridTextColumn Header="Hostname / IP" Binding="{Binding HostDisplay}" Width="210" />
-                <DataGridTemplateColumn Header="Loss %" Width="68" SortMemberPath="LossPercent">
+                <DataGridTextColumn Header="Nr" Binding="{Binding HopNumber}" Width="44" MinWidth="42" />
+                <DataGridTextColumn Header="Hostname / IP" Binding="{Binding HostDisplay}" Width="210" MinWidth="140" />
+                <DataGridTemplateColumn Header="Loss %" Width="68" MinWidth="64" SortMemberPath="LossPercent">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding LossDisplay}" Foreground="{Binding LossBrush}" FontFamily="Consolas" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Sent" Binding="{Binding Sent}" Width="55" />
-                <DataGridTextColumn Header="Recv" Binding="{Binding Received}" Width="55" />
-                <DataGridTextColumn Header="Best" Binding="{Binding BestDisplay}" Width="62" />
-                <DataGridTextColumn Header="Avrg" Binding="{Binding AvgDisplay}" Width="62" />
-                <DataGridTextColumn Header="Wrst" Binding="{Binding WorstDisplay}" Width="62" />
-                <DataGridTextColumn Header="Last" Binding="{Binding LastDisplay}" Width="62" />
-                <DataGridTextColumn Header="Jitter" Binding="{Binding JitterDisplay}" Width="62" />
-                <DataGridTextColumn Header="Location" Binding="{Binding LocationDisplay}" Width="125" />
-                <DataGridTextColumn Header="ASN / ISP" Binding="{Binding AsnDisplay}" Width="*" />
+                <DataGridTextColumn Header="Sent" Binding="{Binding Sent}" Width="56" MinWidth="52" />
+                <DataGridTextColumn Header="Recv" Binding="{Binding Received}" Width="56" MinWidth="52" />
+                <DataGridTextColumn Header="Best" Binding="{Binding BestDisplay}" Width="62" MinWidth="56" />
+                <DataGridTextColumn Header="Avrg" Binding="{Binding AvgDisplay}" Width="62" MinWidth="56" />
+                <DataGridTextColumn Header="Wrst" Binding="{Binding WorstDisplay}" Width="62" MinWidth="56" />
+                <DataGridTextColumn Header="Last" Binding="{Binding LastDisplay}" Width="62" MinWidth="56" />
+                <DataGridTextColumn Header="Jitter" Binding="{Binding JitterDisplay}" Width="62" MinWidth="56" />
+                <DataGridTextColumn Header="Location" Binding="{Binding LocationDisplay}" Width="125" MinWidth="95" />
+                <DataGridTextColumn Header="ASN / ISP" Binding="{Binding AsnDisplay}" Width="*" MinWidth="115" />
             </DataGrid.Columns>
         </DataGrid>
 

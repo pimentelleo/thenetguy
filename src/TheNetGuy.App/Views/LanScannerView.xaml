@@ -59,7 +59,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="10" />
-                <ColumnDefinition Width="270" />
+                <ColumnDefinition Width="255" />
             </Grid.ColumnDefinitions>
 
             <DataGrid Grid.Column="0"
@@ -81,13 +81,13 @@
                     </ContextMenu>
                 </DataGrid.ContextMenu>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="120" />
-                    <DataGridTextColumn Header="Name / Hostname" Binding="{Binding DisplayName}" Width="170" />
-                    <DataGridTextColumn Header="MAC Address" Binding="{Binding MacAddress}" Width="135" />
-                    <DataGridTextColumn Header="Vendor (OUI)" Binding="{Binding Vendor}" Width="*" />
-                    <DataGridTextColumn Header="RTT (ms)" Binding="{Binding LatencyMs, StringFormat=F1}" Width="72" />
-                    <DataGridTextColumn Header="Open Ports" Binding="{Binding OpenPortsDisplay}" Width="110" />
-                    <DataGridTextColumn Header="Via" Binding="{Binding DiscoveryMethod}" Width="85" />
+                    <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="112" MinWidth="95" />
+                    <DataGridTextColumn Header="Name / Hostname" Binding="{Binding DisplayName}" Width="140" MinWidth="126" />
+                    <DataGridTextColumn Header="MAC Address" Binding="{Binding MacAddress}" Width="128" MinWidth="105" />
+                    <DataGridTextColumn Header="Vendor (OUI)" Binding="{Binding Vendor}" Width="*" MinWidth="120" />
+                    <DataGridTextColumn Header="RTT (ms)" Binding="{Binding LatencyMs, StringFormat=F1}" Width="74" MinWidth="72" />
+                    <DataGridTextColumn Header="Open Ports" Binding="{Binding OpenPortsDisplay}" Width="95" MinWidth="88" />
+                    <DataGridTextColumn Header="Via" Binding="{Binding DiscoveryMethod}" Width="72" MinWidth="52" />
                 </DataGrid.Columns>
             </DataGrid>
 

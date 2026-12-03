@@ -38,12 +38,12 @@
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Proto" Binding="{Binding Protocol}" Width="65" />
-                <DataGridTextColumn Header="Local Endpoint" Binding="{Binding LocalEndpoint}" Width="190" />
-                <DataGridTextColumn Header="Remote Endpoint" Binding="{Binding RemoteEndpoint}" Width="190" />
-                <DataGridTextColumn Header="State" Binding="{Binding State}" Width="115" />
-                <DataGridTextColumn Header="PID" Binding="{Binding ProcessId}" Width="70" />
-                <DataGridTextColumn Header="Process" Binding="{Binding ProcessName}" Width="*" />
+                <DataGridTextColumn Header="Proto" Binding="{Binding Protocol}" Width="68" MinWidth="60" />
+                <DataGridTextColumn Header="Local Endpoint" Binding="{Binding LocalEndpoint}" Width="190" MinWidth="130" />
+                <DataGridTextColumn Header="Remote Endpoint" Binding="{Binding RemoteEndpoint}" Width="190" MinWidth="130" />
+                <DataGridTextColumn Header="State" Binding="{Binding State}" Width="115" MinWidth="95" />
+                <DataGridTextColumn Header="PID" Binding="{Binding ProcessId}" Width="70" MinWidth="56" />
+                <DataGridTextColumn Header="Process" Binding="{Binding ProcessName}" Width="*" MinWidth="110" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

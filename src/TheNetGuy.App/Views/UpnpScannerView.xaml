@@ -20,7 +20,7 @@
 
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10">
             <WrapPanel VerticalAlignment="Center">
-                <ComboBox Width="340" Margin="0,2,8,2" ItemsSource="{Binding SearchTargets}" SelectedItem="{Binding SelectedSearchTarget}" IsEditable="True" />
+                <ComboBox MinWidth="415" Margin="0,2,8,2" ItemsSource="{Binding SearchTargets}" SelectedItem="{Binding SelectedSearchTarget}" IsEditable="True" />
                 <TextBlock Text="Listen (s):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,5,2" />
                 <ui:TextBox Width="64" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding ListenSeconds}" Margin="0,2,10,2" />
                 <ui:Button Command="{Binding ScanCommand}" Appearance="Primary" Margin="0,2,6,2"
@@ -40,11 +40,11 @@
 
             <DataGrid Grid.Column="0" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" Style="{StaticResource CleanDataGridStyle}">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Friendly Name" Binding="{Binding FriendlyName}" Width="190" />
-                    <DataGridTextColumn Header="IP" Binding="{Binding IpAddress}" Width="115" />
-                    <DataGridTextColumn Header="Manufacturer" Binding="{Binding Manufacturer}" Width="140" />
-                    <DataGridTextColumn Header="Model" Binding="{Binding ModelName}" Width="140" />
-                    <DataGridTextColumn Header="Device Type" Binding="{Binding DeviceType}" Width="*" />
+                    <DataGridTextColumn Header="Friendly Name" Binding="{Binding FriendlyName}" Width="190" MinWidth="115" />
+                    <DataGridTextColumn Header="IP" Binding="{Binding IpAddress}" Width="115" MinWidth="95" />
+                    <DataGridTextColumn Header="Manufacturer" Binding="{Binding Manufacturer}" Width="140" MinWidth="105" />
+                    <DataGridTextColumn Header="Model" Binding="{Binding ModelName}" Width="140" MinWidth="90" />
+                    <DataGridTextColumn Header="Device Type" Binding="{Binding DeviceType}" Width="*" MinWidth="100" />
                 </DataGrid.Columns>
             </DataGrid>
 

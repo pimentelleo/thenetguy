@@ -106,13 +106,13 @@
                 </Grid>
                 <DataGrid Grid.Row="1" ItemsSource="{Binding History}" Style="{StaticResource CleanDataGridStyle}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Date / Time" Binding="{Binding Timestamp, StringFormat=yyyy-MM-dd HH:mm}" Width="135" />
-                        <DataGridTextColumn Header="Server" Binding="{Binding ServerName}" Width="180" />
-                        <DataGridTextColumn Header="ISP" Binding="{Binding Isp}" Width="*" />
-                        <DataGridTextColumn Header="Ping (ms)" Binding="{Binding PingMs, StringFormat=F1}" Width="80" />
-                        <DataGridTextColumn Header="Jitter" Binding="{Binding JitterMs, StringFormat=F1}" Width="70" />
-                        <DataGridTextColumn Header="Download (Mbps)" Binding="{Binding DownloadMbps, StringFormat=F2}" Width="125" />
-                        <DataGridTextColumn Header="Upload (Mbps)" Binding="{Binding UploadMbps, StringFormat=F2}" Width="115" />
+                        <DataGridTextColumn Header="Date / Time" Binding="{Binding Timestamp, StringFormat=yyyy-MM-dd HH:mm}" Width="135" MinWidth="110" />
+                        <DataGridTextColumn Header="Server" Binding="{Binding ServerName}" Width="180" MinWidth="110" />
+                        <DataGridTextColumn Header="ISP" Binding="{Binding Isp}" Width="*" MinWidth="85" />
+                        <DataGridTextColumn Header="Ping (ms)" Binding="{Binding PingMs, StringFormat=F1}" Width="82" MinWidth="78" />
+                        <DataGridTextColumn Header="Jitter" Binding="{Binding JitterMs, StringFormat=F1}" Width="72" MinWidth="64" />
+                        <DataGridTextColumn Header="Download (Mbps)" Binding="{Binding DownloadMbps, StringFormat=F2}" Width="128" MinWidth="124" />
+                        <DataGridTextColumn Header="Upload (Mbps)" Binding="{Binding UploadMbps, StringFormat=F2}" Width="118" MinWidth="110" />
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

@@ -52,14 +52,14 @@
 
         <DataGrid Grid.Row="3" ItemsSource="{Binding Interfaces}" Style="{StaticResource CleanDataGridStyle}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Interface" Binding="{Binding InterfaceName}" Width="165" />
-                <DataGridTextColumn Header="Type" Binding="{Binding InterfaceType}" Width="115" />
-                <DataGridTextColumn Header="Live RX" Binding="{Binding DownloadRateDisplay}" Width="95" />
-                <DataGridTextColumn Header="Live TX" Binding="{Binding UploadRateDisplay}" Width="95" />
-                <DataGridTextColumn Header="Total RX (Boot)" Binding="{Binding ReceivedDisplay}" Width="115" />
-                <DataGridTextColumn Header="Total TX (Boot)" Binding="{Binding SentDisplay}" Width="115" />
-                <DataGridTextColumn Header="Total" Binding="{Binding TotalDisplay}" Width="115" />
-                <DataGridTextColumn Header="Errors/Discards" Binding="{Binding ErrorsAndDiscards}" Width="*" />
+                <DataGridTextColumn Header="Interface" Binding="{Binding InterfaceName}" Width="165" MinWidth="110" />
+                <DataGridTextColumn Header="Type" Binding="{Binding InterfaceType}" Width="115" MinWidth="80" />
+                <DataGridTextColumn Header="Live RX" Binding="{Binding DownloadRateDisplay}" Width="95" MinWidth="78" />
+                <DataGridTextColumn Header="Live TX" Binding="{Binding UploadRateDisplay}" Width="95" MinWidth="78" />
+                <DataGridTextColumn Header="Total RX (Boot)" Binding="{Binding ReceivedDisplay}" Width="115" MinWidth="108" />
+                <DataGridTextColumn Header="Total TX (Boot)" Binding="{Binding SentDisplay}" Width="115" MinWidth="108" />
+                <DataGridTextColumn Header="Total" Binding="{Binding TotalDisplay}" Width="115" MinWidth="80" />
+                <DataGridTextColumn Header="Errors/Discards" Binding="{Binding ErrorsAndDiscards}" Width="*" MinWidth="110" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

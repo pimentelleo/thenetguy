@@ -119,12 +119,12 @@
                             </Grid>
                             <DataGrid Grid.Row="1" ItemsSource="{Binding SplitSubnets}" Style="{StaticResource CleanDataGridStyle}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="48" />
-                                    <DataGridTextColumn Header="Subnet CIDR" Binding="{Binding Cidr}" Width="145" />
-                                    <DataGridTextColumn Header="First Host" Binding="{Binding FirstHost}" Width="130" />
-                                    <DataGridTextColumn Header="Last Host" Binding="{Binding LastHost}" Width="130" />
-                                    <DataGridTextColumn Header="Broadcast" Binding="{Binding Broadcast}" Width="130" />
-                                    <DataGridTextColumn Header="Usable Hosts" Binding="{Binding UsableHosts, StringFormat=N0}" Width="*" />
+                                    <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="48" MinWidth="42" />
+                                    <DataGridTextColumn Header="Subnet CIDR" Binding="{Binding Cidr}" Width="145" MinWidth="115" />
+                                    <DataGridTextColumn Header="First Host" Binding="{Binding FirstHost}" Width="130" MinWidth="105" />
+                                    <DataGridTextColumn Header="Last Host" Binding="{Binding LastHost}" Width="130" MinWidth="105" />
+                                    <DataGridTextColumn Header="Broadcast" Binding="{Binding Broadcast}" Width="130" MinWidth="105" />
+                                    <DataGridTextColumn Header="Usable Hosts" Binding="{Binding UsableHosts, StringFormat=N0}" Width="*" MinWidth="105" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>

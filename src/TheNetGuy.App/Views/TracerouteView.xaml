@@ -59,15 +59,15 @@
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Hop" Binding="{Binding HopNumber}" Width="48" />
-                <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="125" />
-                <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="190" />
-                <DataGridTextColumn Header="Probe 1" Binding="{Binding Probe1Display}" Width="75" />
-                <DataGridTextColumn Header="Probe 2" Binding="{Binding Probe2Display}" Width="75" />
-                <DataGridTextColumn Header="Probe 3" Binding="{Binding Probe3Display}" Width="75" />
-                <DataGridTextColumn Header="Avg" Binding="{Binding AvgDisplay}" Width="75" />
-                <DataGridTextColumn Header="Location" Binding="{Binding LocationDisplay}" Width="140" />
-                <DataGridTextColumn Header="ISP / ASN" Binding="{Binding Asn}" Width="*" />
+                <DataGridTextColumn Header="Hop" Binding="{Binding HopNumber}" Width="50" MinWidth="48" />
+                <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="125" MinWidth="105" />
+                <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="190" MinWidth="120" />
+                <DataGridTextColumn Header="Probe 1" Binding="{Binding Probe1Display}" Width="75" MinWidth="68" />
+                <DataGridTextColumn Header="Probe 2" Binding="{Binding Probe2Display}" Width="75" MinWidth="68" />
+                <DataGridTextColumn Header="Probe 3" Binding="{Binding Probe3Display}" Width="75" MinWidth="68" />
+                <DataGridTextColumn Header="Avg" Binding="{Binding AvgDisplay}" Width="72" MinWidth="60" />
+                <DataGridTextColumn Header="Location" Binding="{Binding LocationDisplay}" Width="140" MinWidth="95" />
+                <DataGridTextColumn Header="ISP / ASN" Binding="{Binding Asn}" Width="*" MinWidth="110" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

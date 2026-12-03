@@ -71,15 +71,15 @@
 
         <DataGrid Grid.Row="3" ItemsSource="{Binding Results}" Style="{StaticResource CleanDataGridStyle}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Region" Binding="{Binding Continent}" Width="65" />
-                <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="75" />
-                <DataGridTextColumn Header="City" Binding="{Binding City}" Width="140" />
-                <DataGridTextColumn Header="Network / ISP" Binding="{Binding Network}" Width="*" />
-                <DataGridTextColumn Header="Resolved IP" Binding="{Binding ResolvedAddress}" Width="130" />
-                <DataGridTextColumn Header="Min (ms)" Binding="{Binding MinMs, StringFormat=F1}" Width="80" />
-                <DataGridTextColumn Header="Avg (ms)" Binding="{Binding AvgMs, StringFormat=F1}" Width="85" />
-                <DataGridTextColumn Header="Max (ms)" Binding="{Binding MaxMs, StringFormat=F1}" Width="80" />
-                <DataGridTextColumn Header="Loss %" Binding="{Binding LossPercent, StringFormat=F0}" Width="65" />
+                <DataGridTextColumn Header="Region" Binding="{Binding Continent}" Width="68" MinWidth="64" />
+                <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="76" MinWidth="70" />
+                <DataGridTextColumn Header="City" Binding="{Binding City}" Width="140" MinWidth="90" />
+                <DataGridTextColumn Header="Network / ISP" Binding="{Binding Network}" Width="*" MinWidth="110" />
+                <DataGridTextColumn Header="Resolved IP" Binding="{Binding ResolvedAddress}" Width="130" MinWidth="100" />
+                <DataGridTextColumn Header="Min (ms)" Binding="{Binding MinMs, StringFormat=F1}" Width="80" MinWidth="72" />
+                <DataGridTextColumn Header="Avg (ms)" Binding="{Binding AvgMs, StringFormat=F1}" Width="85" MinWidth="72" />
+                <DataGridTextColumn Header="Max (ms)" Binding="{Binding MaxMs, StringFormat=F1}" Width="80" MinWidth="72" />
+                <DataGridTextColumn Header="Loss %" Binding="{Binding LossPercent, StringFormat=F0}" Width="68" MinWidth="64" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

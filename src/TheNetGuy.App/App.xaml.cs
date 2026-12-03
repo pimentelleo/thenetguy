@@ -26,6 +26,14 @@ public partial class App : Application
             return;
         }
 
+        var auditIdx = Array.FindIndex(e.Args, a => a.Equals("--ui-audit", StringComparison.OrdinalIgnoreCase));
+        if (auditIdx >= 0)
+        {
+            string? outDir = auditIdx + 1 < e.Args.Length ? e.Args[auditIdx + 1] : null;
+            RunUiAudit(outDir);
+            return;
+        }
+
         if (settings.StartWatcherOnLaunch)
             AppServices.Current.Watcher.Start();
 
@@ -53,6 +61,49 @@ public partial class App : Application
             ApplyAppTheme(AppServices.Current.Settings.Theme);
 
             File.WriteAllText(reportPath, $"OK: Verified {okViews.Count} views: {string.Join(", ", okViews)}");
+            win.ForceClose();
+            Shutdown(0);
+        }
+        catch (Exception ex)
+        {
+            File.WriteAllText(reportPath, $"FAIL: {ex}");
+            Shutdown(1);
+        }
+    }
+
+    private void RunUiAudit(string? screenshotDir)
+    {
+        var reportPath = Path.Combine(AppServices.Current.Storage.BaseDirectory, "uiaudit.txt");
+        try
+        {
+            var win = new MainWindow
+            {
+                Width = 1320,
+                Height = 840,
+                Left = -20000,
+                Top = -20000,
+                ShowInTaskbar = false
+            };
+            MainWindow = win;
+            win.Show();
+
+            var issues = new List<string>();
+            LocalizationService.Instance.Language = "pt-BR";
+            issues.AddRange(win.RunLayoutAudit(screenshotDir).Select(x => $"[1320 pt-BR] {x}"));
+
+            LocalizationService.Instance.Language = "en";
+            issues.AddRange(win.RunLayoutAudit(null).Select(x => $"[1320 en] {x}"));
+
+            win.Width = 960;
+            win.Height = 620;
+            LocalizationService.Instance.Language = "pt-BR";
+            issues.AddRange(win.RunLayoutAudit(null).Select(x => $"[960 pt-BR] {x}"));
+
+            LocalizationService.Instance.Language = AppServices.Current.Settings.Language;
+
+            var lines = new List<string> { $"ISSUES: {issues.Count}" };
+            lines.AddRange(issues);
+            File.WriteAllLines(reportPath, lines);
             win.ForceClose();
             Shutdown(0);
         }

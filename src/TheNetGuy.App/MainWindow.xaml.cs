@@ -93,6 +93,9 @@ public partial class MainWindow : FluentWindow
         return keys;
     }
 
+    public List<string> RunLayoutAudit(string? screenshotDir = null)
+        => UiLayoutAuditor.AuditWindow(this, _vm, screenshotDir);
+
     public void ForceClose()
     {
         AppServices.Current.RestartForUpdateRequested -= OnRestartForUpdateRequested;

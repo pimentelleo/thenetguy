@@ -84,7 +84,8 @@
                     <ComboBox ItemsSource="{Binding Adapters}"
                               SelectedItem="{Binding SelectedAdapter}"
                               DisplayMemberPath="Name"
-                              Width="200" Margin="0,0,8,0" />
+                              ToolTip="{Binding SelectedAdapter.Name}"
+                              Width="230" Margin="0,0,8,0" />
                     <ui:Button Command="{Binding RefreshAdaptersCommand}" Appearance="Secondary" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="15" Margin="0,0,6,0" />

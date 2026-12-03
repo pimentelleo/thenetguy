@@ -15,7 +15,7 @@ public sealed partial class WhoisViewModel : ObservableObject, ITargetReceiver
     [ObservableProperty] private string _query = "github.com";
     [ObservableProperty] private string _customServer = string.Empty;
     [ObservableProperty] private bool _isRunning;
-    [ObservableProperty] private string _serverChainText = "—";
+    [ObservableProperty] private string _serverChainText = string.Empty;
     [ObservableProperty] private string _rawOutput = string.Empty;
     [ObservableProperty] private string _statusText = string.Empty;
 

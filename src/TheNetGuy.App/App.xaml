@@ -68,6 +68,8 @@
                 <Setter Property="GridLinesVisibility" Value="Horizontal" />
                 <Setter Property="HeadersVisibility" Value="Column" />
                 <Setter Property="RowHeaderWidth" Value="0" />
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+                <Setter Property="MinColumnWidth" Value="72" />
                 <Setter Property="SelectionMode" Value="Single" />
                 <Setter Property="SelectionUnit" Value="FullRow" />
                 <Setter Property="BorderThickness" Value="1" />
