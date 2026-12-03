@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Net.Sockets;
 using System.Windows;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -17,22 +18,37 @@ public sealed partial class InfoViewModel : ObservableObject
     private long _lastRx;
     private long _lastTx;
     private DateTime _lastSampleUtc = DateTime.MinValue;
+    private PublicIpInfo _publicIpv4 = new();
+    private PublicIpInfo _publicIpv6 = new();
 
     public ObservableCollection<NetworkAdapterInfo> Adapters { get; } = [];
 
     [ObservableProperty] private NetworkAdapterInfo? _selectedAdapter;
+    [ObservableProperty] private bool _isIPv6Mode;
     [ObservableProperty] private PublicIpInfo _publicIp = new();
     [ObservableProperty] private WifiConnectionSnapshot? _wifiSnapshot;
     [ObservableProperty] private bool _isLoadingPublicIp;
+
+    [ObservableProperty] private string _primaryIpLabel = "IPv4 / CIDR";
+    [ObservableProperty] private string _primaryIpDisplay = "—";
+    [ObservableProperty] private string _maskOrLinkLocalLabel = "Subnet Mask";
+    [ObservableProperty] private string _maskOrLinkLocalDisplay = "—";
+    [ObservableProperty] private string _gatewayDisplay = "—";
     [ObservableProperty] private string _dnsDisplay = "—";
-    [ObservableProperty] private string _ipv6Display = "—";
     [ObservableProperty] private string _dhcpDisplay = "—";
+    [ObservableProperty] private string _otherStackLabel = "IPv6";
+    [ObservableProperty] private string _otherStackDisplay = "—";
+    [ObservableProperty] private string _activeMtuDisplay = "—";
+
     [ObservableProperty] private string _currentRxText = "0 KB/s";
     [ObservableProperty] private string _currentTxText = "0 KB/s";
     [ObservableProperty] private string _wifiSummaryText = "—";
     [ObservableProperty] private IReadOnlyList<double> _downloadSeries = [];
     [ObservableProperty] private IReadOnlyList<double> _uploadSeries = [];
     [ObservableProperty] private IReadOnlyList<double> _wifiSeries = [];
+
+    public bool IsIPv4Mode => !IsIPv6Mode;
+    public string ActiveIpVersionBadge => IsIPv6Mode ? "IPv6" : "IPv4";
 
     public InfoViewModel()
     {
@@ -52,15 +68,59 @@ public sealed partial class InfoViewModel : ObservableObject
         UpdateAdapterDerivedFields(value);
     }
 
+    partial void OnIsIPv6ModeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsIPv4Mode));
+        OnPropertyChanged(nameof(ActiveIpVersionBadge));
+        UpdateAdapterDerivedFields(SelectedAdapter);
+        PublicIp = value ? _publicIpv6 : _publicIpv4;
+    }
+
+    [RelayCommand]
+    private void SetIPv4Mode() => IsIPv6Mode = false;
+
+    [RelayCommand]
+    private void SetIPv6Mode() => IsIPv6Mode = true;
+
     private void UpdateAdapterDerivedFields(NetworkAdapterInfo? a)
     {
         if (a is null)
         {
-            DnsDisplay = Ipv6Display = DhcpDisplay = "—";
+            PrimaryIpDisplay = MaskOrLinkLocalDisplay = GatewayDisplay = DnsDisplay = DhcpDisplay = OtherStackDisplay = ActiveMtuDisplay = "—";
             return;
         }
-        DnsDisplay = a.DnsServers.Count > 0 ? string.Join(", ", a.DnsServers) : "—";
-        Ipv6Display = a.IPv6Addresses.Count > 0 ? string.Join(", ", a.IPv6Addresses.Take(2)) : "—";
+
+        if (IsIPv6Mode)
+        {
+            PrimaryIpLabel = "IPv6 / Prefix";
+            PrimaryIpDisplay = a.PrimaryIPv6 == "—"
+                ? "—"
+                : (a.PrimaryIPv6PrefixLength > 0 ? $"{a.PrimaryIPv6}  (/{a.PrimaryIPv6PrefixLength})" : a.PrimaryIPv6);
+            MaskOrLinkLocalLabel = "Link-Local";
+            MaskOrLinkLocalDisplay = a.LinkLocalIPv6;
+            GatewayDisplay = a.PrimaryIPv6Gateway;
+            DnsDisplay = a.IPv6DnsServers.Count > 0 ? string.Join(", ", a.IPv6DnsServers) : "—";
+            OtherStackLabel = "IPv4";
+            OtherStackDisplay = a.PrimaryIPv4 == "—"
+                ? "—"
+                : (string.IsNullOrEmpty(a.PrimaryCidr) ? a.PrimaryIPv4 : $"{a.PrimaryIPv4}  ({a.PrimaryCidr})");
+            ActiveMtuDisplay = a.IPv6Mtu > 0 ? a.IPv6Mtu.ToString() : "—";
+        }
+        else
+        {
+            PrimaryIpLabel = "IPv4 / CIDR";
+            PrimaryIpDisplay = a.PrimaryIPv4 == "—"
+                ? "—"
+                : (string.IsNullOrEmpty(a.PrimaryCidr) ? a.PrimaryIPv4 : $"{a.PrimaryIPv4}  ({a.PrimaryCidr})");
+            MaskOrLinkLocalLabel = "Subnet Mask";
+            MaskOrLinkLocalDisplay = a.PrimarySubnetMask;
+            GatewayDisplay = a.PrimaryIPv4Gateway;
+            DnsDisplay = a.IPv4DnsServers.Count > 0 ? string.Join(", ", a.IPv4DnsServers) : "—";
+            OtherStackLabel = "IPv6";
+            OtherStackDisplay = a.IPv6Addresses.Count > 0 ? string.Join(", ", a.IPv6Addresses.Take(2)) : "—";
+            ActiveMtuDisplay = a.Mtu > 0 ? a.Mtu.ToString() : "—";
+        }
+
         DhcpDisplay = a.IsDhcpEnabled
             ? (a.DhcpServers.Count > 0 ? $"DHCP ({string.Join(", ", a.DhcpServers)})" : "DHCP Enabled")
             : "Static";
@@ -86,7 +146,13 @@ public sealed partial class InfoViewModel : ObservableObject
         IsLoadingPublicIp = true;
         try
         {
-            PublicIp = await AppServices.Current.NetworkInfo.GetPublicIpInfoAsync();
+            var v4Task = AppServices.Current.NetworkInfo.GetPublicIpInfoAsync(AddressFamily.InterNetwork);
+            var v6Task = AppServices.Current.NetworkInfo.GetPublicIpInfoAsync(AddressFamily.InterNetworkV6);
+            await Task.WhenAll(v4Task, v6Task);
+
+            _publicIpv4 = await v4Task;
+            _publicIpv6 = await v6Task;
+            PublicIp = IsIPv6Mode ? _publicIpv6 : _publicIpv4;
         }
         finally
         {
@@ -97,22 +163,26 @@ public sealed partial class InfoViewModel : ObservableObject
     [RelayCommand]
     private void CopyPublicIp()
     {
-        if (!string.IsNullOrWhiteSpace(PublicIp.Ip) && PublicIp.Ip != "—")
+        if (PublicIp.IsSuccess && !string.IsNullOrWhiteSpace(PublicIp.Ip) && PublicIp.Ip != "—")
             Clipboard.SetText(PublicIp.Ip);
     }
 
     [RelayCommand]
     private void CopyLocalIp()
     {
-        if (SelectedAdapter is not null && SelectedAdapter.PrimaryIPv4 != "—")
-            Clipboard.SetText(SelectedAdapter.PrimaryIPv4);
+        if (SelectedAdapter is null) return;
+        var ip = IsIPv6Mode ? SelectedAdapter.PrimaryIPv6 : SelectedAdapter.PrimaryIPv4;
+        if (!string.IsNullOrWhiteSpace(ip) && ip != "—")
+            Clipboard.SetText(ip);
     }
 
     [RelayCommand]
     private void PingGateway()
     {
-        if (SelectedAdapter is not null && SelectedAdapter.PrimaryGateway != "—")
-            AppServices.Current.NavigateTo("Ping", SelectedAdapter.PrimaryGateway, autoStart: true);
+        if (SelectedAdapter is null) return;
+        var gw = IsIPv6Mode ? SelectedAdapter.PrimaryIPv6Gateway : SelectedAdapter.PrimaryIPv4Gateway;
+        if (!string.IsNullOrWhiteSpace(gw) && gw != "—")
+            AppServices.Current.NavigateTo("Ping", gw, autoStart: true);
     }
 
     [RelayCommand]

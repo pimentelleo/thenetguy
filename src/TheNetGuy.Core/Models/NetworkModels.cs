@@ -59,16 +59,27 @@ public sealed class NetworkAdapterInfo
     public string SpeedDisplay { get; set; } = string.Empty;
     public List<string> IPv4Addresses { get; set; } = [];
     public List<string> SubnetMasks { get; set; } = [];
+    public List<string> IPv4Gateways { get; set; } = [];
+    public List<string> IPv4DnsServers { get; set; } = [];
     public List<string> IPv6Addresses { get; set; } = [];
+    public List<string> IPv6Gateways { get; set; } = [];
+    public List<string> IPv6DnsServers { get; set; } = [];
     public List<string> Gateways { get; set; } = [];
     public List<string> DnsServers { get; set; } = [];
     public List<string> DhcpServers { get; set; } = [];
     public bool IsDhcpEnabled { get; set; }
     public int Mtu { get; set; }
+    public int IPv6Mtu { get; set; }
     public string PrimaryIPv4 => IPv4Addresses.FirstOrDefault() ?? "—";
     public string PrimarySubnetMask => SubnetMasks.FirstOrDefault() ?? "—";
-    public string PrimaryGateway => Gateways.FirstOrDefault() ?? "—";
+    public string PrimaryIPv4Gateway => IPv4Gateways.FirstOrDefault() ?? "—";
+    public string PrimaryIPv6 => IPv6Addresses.FirstOrDefault(a => !a.StartsWith("fe80:", StringComparison.OrdinalIgnoreCase))
+                                 ?? IPv6Addresses.FirstOrDefault() ?? "—";
+    public string LinkLocalIPv6 => IPv6Addresses.FirstOrDefault(a => a.StartsWith("fe80:", StringComparison.OrdinalIgnoreCase)) ?? "—";
+    public string PrimaryIPv6Gateway => IPv6Gateways.FirstOrDefault() ?? "—";
+    public string PrimaryGateway => IPv4Gateways.FirstOrDefault() ?? IPv6Gateways.FirstOrDefault() ?? Gateways.FirstOrDefault() ?? "—";
     public string PrimaryCidr { get; set; } = string.Empty;
+    public int PrimaryIPv6PrefixLength { get; set; }
 }
 
 public sealed class PublicIpInfo

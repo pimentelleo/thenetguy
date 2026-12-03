@@ -266,6 +266,36 @@ public sealed class CoreServicesTests
     }
 
     [Fact]
+    public void NetworkAdapterInfo_SeparatesIPv4AndIPv6GatewaysAndDns()
+    {
+        var adapter = new NetworkAdapterInfo
+        {
+            IPv4Addresses = ["192.168.100.5"],
+            IPv4Gateways = ["192.168.100.1"],
+            IPv4DnsServers = ["170.84.39.253", "170.84.39.254"],
+            IPv6Addresses = ["2804:3180:10c0:1217::5", "fe80::1234%11"],
+            IPv6Gateways = ["fe80::1%11"],
+            IPv6DnsServers = ["fe80::1%11"]
+        };
+
+        Assert.Equal("192.168.100.1", adapter.PrimaryGateway);
+        Assert.Equal("192.168.100.1", adapter.PrimaryIPv4Gateway);
+        Assert.Equal("fe80::1%11", adapter.PrimaryIPv6Gateway);
+        Assert.Equal("2804:3180:10c0:1217::5", adapter.PrimaryIPv6);
+        Assert.Equal("fe80::1234%11", adapter.LinkLocalIPv6);
+
+        var infoSvc = new NetworkInfoService(new OuiLookupService());
+        var liveAdapters = infoSvc.GetAdapters(includeDown: false);
+        foreach (var a in liveAdapters)
+        {
+            Assert.All(a.IPv4Gateways, g => Assert.DoesNotContain(':', g));
+            Assert.All(a.IPv6Gateways, g => Assert.Contains(':', g));
+            Assert.All(a.IPv4DnsServers, d => Assert.DoesNotContain(':', d));
+            Assert.All(a.IPv6DnsServers, d => Assert.Contains(':', d));
+        }
+    }
+
+    [Fact]
     public void ExportAndStorage_RoundTrip()
     {
         var tmpDir = Path.Combine(Path.GetTempPath(), "TheNetGuyTest_" + Guid.NewGuid().ToString("N"));

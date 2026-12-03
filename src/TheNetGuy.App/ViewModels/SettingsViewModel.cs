@@ -69,7 +69,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         foreach (var fav in AppServices.Current.Storage.LoadFavorites())
             Favorites.Add(fav);
 
-        _aboutInfo = $"TheNetGuy v1.0.0 (.NET 10 WPF Fluent UI)  •  Embedded IEEE OUI Vendor DB: {AppServices.Current.Oui.EntryCount:N0} entries  •  Data folder: {AppServices.Current.Storage.BaseDirectory}";
+        _aboutInfo = $"TheNetGuy v1.0.1 (.NET 10 WPF Fluent UI)  •  Embedded IEEE OUI Vendor DB: {AppServices.Current.Oui.EntryCount:N0} entries  •  Data folder: {AppServices.Current.Storage.BaseDirectory}";
     }
 
     partial void OnSelectedLanguageChanged(string value)

@@ -13,10 +13,78 @@
                     <TextBlock Text="{Binding SelectedAdapter.Description}" Style="{StaticResource MutedLabelStyle}" Margin="0,2,0,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <!-- IPv4 / IPv6 Segmented Switch -->
+                    <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="2"
+                            Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Command="{Binding SetIPv4ModeCommand}"
+                                    Content="IPv4"
+                                    Padding="10,4"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    BorderThickness="0"
+                                    Cursor="Hand">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsIPv4Mode}" Value="True">
+                                                <Setter Property="Background" Value="#0EA5E9" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Command="{Binding SetIPv6ModeCommand}"
+                                    Content="IPv6"
+                                    Padding="10,4"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    BorderThickness="0"
+                                    Cursor="Hand">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsIPv6Mode}" Value="True">
+                                                <Setter Property="Background" Value="#0EA5E9" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
                     <ComboBox ItemsSource="{Binding Adapters}"
                               SelectedItem="{Binding SelectedAdapter}"
                               DisplayMemberPath="Name"
-                              Width="220" Margin="0,0,8,0" />
+                              Width="200" Margin="0,0,8,0" />
                     <ui:Button Command="{Binding RefreshAdaptersCommand}" Appearance="Secondary" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="15" Margin="0,0,6,0" />
@@ -46,7 +114,7 @@
                         <Grid Margin="0,0,0,8">
                             <TextBlock Text="{Binding [Lbl_LocalNet], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <ui:Button Command="{Binding CopyLocalIpCommand}" Appearance="Transparent" Padding="6,3" Margin="0,0,4,0" ToolTip="Copy IPv4">
+                                <ui:Button Command="{Binding CopyLocalIpCommand}" Appearance="Transparent" Padding="6,3" Margin="0,0,4,0" ToolTip="Copy IP">
                                     <ui:SymbolIcon Symbol="Copy24" FontSize="14" />
                                 </ui:Button>
                                 <ui:Button Command="{Binding PingGatewayCommand}" Appearance="Transparent" Padding="8,3" FontSize="11.5" Content="Ping GW" />
@@ -73,20 +141,17 @@
                                 <Run Text="{Binding SelectedAdapter.SpeedDisplay, Mode=OneWay}" Foreground="#0EA5E9" />
                             </TextBlock>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="IPv4 / CIDR" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" FontFamily="Consolas" FontWeight="SemiBold">
-                                <Run Text="{Binding SelectedAdapter.PrimaryIPv4, Mode=OneWay}" />
-                                <Run Text="  (" /><Run Text="{Binding SelectedAdapter.PrimaryCidr, Mode=OneWay}" /><Run Text=")" />
-                            </TextBlock>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding PrimaryIpLabel}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PrimaryIpDisplay}" ToolTip="{Binding PrimaryIpDisplay}" FontFamily="Consolas" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Subnet Mask" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedAdapter.PrimarySubnetMask}" FontFamily="Consolas" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding MaskOrLinkLocalLabel}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding MaskOrLinkLocalDisplay}" ToolTip="{Binding MaskOrLinkLocalDisplay}" FontFamily="Consolas" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="Gateway" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedAdapter.PrimaryGateway}" FontFamily="Consolas" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding GatewayDisplay}" ToolTip="{Binding GatewayDisplay}" FontFamily="Consolas" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
                             <TextBlock Grid.Row="4" Grid.Column="0" Text="DNS Servers" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DnsDisplay}" FontFamily="Consolas" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DnsDisplay}" ToolTip="{Binding DnsDisplay}" FontFamily="Consolas" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
                             <TextBlock Grid.Row="5" Grid.Column="0" Text="DHCP" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
                             <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DhcpDisplay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -97,8 +162,8 @@
                             <TextBlock Grid.Row="7" Grid.Column="0" Text="Vendor (OUI)" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
                             <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding SelectedAdapter.Vendor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
-                            <TextBlock Grid.Row="8" Grid.Column="0" Text="IPv6" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Ipv6Display}" FontFamily="Consolas" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="8" Grid.Column="0" Text="{Binding OtherStackLabel}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding OtherStackDisplay}" ToolTip="{Binding OtherStackDisplay}" FontFamily="Consolas" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -107,7 +172,12 @@
                 <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
                     <StackPanel>
                         <Grid Margin="0,0,0,8">
-                            <TextBlock Text="{Binding [Lbl_PublicIp], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding [Lbl_PublicIp], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,8,0" />
+                                <Border Background="#220EA5E9" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ActiveIpVersionBadge}" FontSize="11" FontWeight="SemiBold" Foreground="#0EA5E9" />
+                                </Border>
+                            </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <ui:Button Command="{Binding CopyPublicIpCommand}" Appearance="Transparent" Padding="6,3" Margin="0,0,4,0" ToolTip="Copy Public IP">
                                     <ui:SymbolIcon Symbol="Copy24" FontSize="14" />
@@ -118,7 +188,9 @@
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="{Binding PublicIp.Ip}" FontSize="26" FontWeight="Bold" FontFamily="Consolas" Foreground="#0EA5E9" Margin="0,0,0,8" />
+                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" MaxHeight="36" Margin="0,0,0,8">
+                            <TextBlock Text="{Binding PublicIp.Ip}" ToolTip="{Binding PublicIp.Ip}" FontSize="26" FontWeight="Bold" FontFamily="Consolas" Foreground="#0EA5E9" />
+                        </Viewbox>
 
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -150,7 +222,7 @@
                             <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding PublicIp.Timezone}" VerticalAlignment="Center" />
 
                             <TextBlock Grid.Row="5" Grid.Column="0" Text="MTU" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedAdapter.Mtu}" FontFamily="Consolas" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding ActiveMtuDisplay}" FontFamily="Consolas" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
                 </Border>
