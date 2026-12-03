@@ -29,12 +29,14 @@ public sealed class AppServices
     public WakeOnLanService Wol { get; }
     public ConnectionsService Connections { get; }
     public NetworkUsageService NetworkUsage { get; }
+    public AutoUpdateService AutoUpdate { get; }
 
     public AppSettings Settings { get; set; }
 
     public event Action<ToolNavigationRequest>? NavigationRequested;
     public event Action? SettingsChanged;
     public event Action<string, string>? NotificationRequested;
+    public event Action? RestartForUpdateRequested;
 
     private AppServices()
     {
@@ -57,6 +59,7 @@ public sealed class AppServices
         Wol = new WakeOnLanService();
         Connections = new ConnectionsService();
         NetworkUsage = new NetworkUsageService(Storage);
+        AutoUpdate = new AutoUpdateService();
 
         Settings = Storage.LoadSettings();
         LocalizationService.Instance.Language = Settings.Language;
@@ -84,6 +87,9 @@ public sealed class AppServices
 
     public void Notify(string title, string message)
         => NotificationRequested?.Invoke(title, message);
+
+    public void RequestRestartForUpdate()
+        => RestartForUpdateRequested?.Invoke();
 
     public static bool ExportWithDialog<T>(IEnumerable<T> items, string defaultFileName, string title)
     {

@@ -59,6 +59,7 @@ jobs:
             -p:DebugType=none `
             -p:DebugSymbols=false `
             -p:Version=${{ steps.meta.outputs.version }} `
+            -p:IncludeSourceRevisionInInformationalVersion=false `
             -o artifacts/portable
 
       - name: Package release assets & SHA256SUMS

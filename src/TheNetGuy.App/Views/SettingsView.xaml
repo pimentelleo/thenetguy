@@ -20,6 +20,42 @@
                 </StackPanel>
             </Border>
 
+            <!-- Updates (GitHub Releases) -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <TextBlock Text="{Binding [Lbl_Settings_Updates], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource SectionHeaderStyle}" Margin="0" />
+                        <TextBlock Text="{Binding CurrentVersionText}" FontFamily="Consolas" FontWeight="SemiBold" Foreground="#0EA5E9" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <CheckBox IsChecked="{Binding AutoCheckUpdates}" Content="{Binding [Lbl_AutoCheckUpdates], Source={x:Static svc:LocalizationService.Instance}}" Margin="0,0,0,10" />
+                    <WrapPanel VerticalAlignment="Center" Margin="0,0,0,6">
+                        <ui:Button Command="{Binding CheckForUpdatesCommand}"
+                                   IsEnabled="{Binding IsCheckingUpdates, Converter={StaticResource InverseBool}}"
+                                   Appearance="Secondary" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="15" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding [Btn_CheckUpdates], Source={x:Static svc:LocalizationService.Instance}}" />
+                            </StackPanel>
+                        </ui:Button>
+                        <ui:Button Command="{Binding DownloadAndInstallUpdateCommand}"
+                                   Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVis}}"
+                                   IsEnabled="{Binding IsDownloadingUpdate, Converter={StaticResource InverseBool}}"
+                                   Appearance="Primary" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="ArrowDownload24" FontSize="15" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding [Btn_DownloadUpdate], Source={x:Static svc:LocalizationService.Instance}}" />
+                            </StackPanel>
+                        </ui:Button>
+                        <ui:Button Command="{Binding OpenReleasePageCommand}" Appearance="Transparent"
+                                   Content="{Binding [Btn_ViewRelease], Source={x:Static svc:LocalizationService.Instance}}" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding UpdateStatusText}" Style="{StaticResource MutedLabelStyle}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    <ProgressBar Visibility="{Binding IsDownloadingUpdate, Converter={StaticResource BoolToVis}}"
+                                 Minimum="0" Maximum="100" Value="{Binding UpdateProgressPercent}"
+                                 Height="5" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
             <!-- Behavior & Notifications -->
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
                 <StackPanel>

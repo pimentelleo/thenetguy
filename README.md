@@ -39,6 +39,8 @@ Download **`TheNetGuy-win-x64.exe`** directly from [**GitHub Releases**](https:/
 | **Network Usage** | Per-interface live RX/TX throughput, boot totals, error counters, and daily persisted usage tracking. |
 
 ### Extra Desktop Features
+- **Built-in Auto-Updater** — checks GitHub Releases automatically, downloads the new portable `.exe`, verifies SHA-256 checksum, replaces in-place, and restarts
+- **IPv4 / IPv6 Switcher** on the Info screen (separate IPv4 & IPv6 gateways, DNS, MTU, and Public IP)
 - **Bilingual UI (PT-BR / EN)** with instant live toggle
 - **Dark / Light / System Fluent Theme** (Windows 11 Mica)
 - **Customizable Sidebar Menu** (show/hide any tool in Settings)

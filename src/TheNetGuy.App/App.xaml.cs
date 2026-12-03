@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using TheNetGuy.App.Services;
+using TheNetGuy.Core.Services;
 using Wpf.Ui.Appearance;
 
 namespace TheNetGuy.App;
@@ -13,6 +14,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AutoUpdateService.CleanupOldUpdateBackup();
 
         var settings = AppServices.Current.Settings;
         LocalizationService.Instance.Language = settings.Language;
@@ -30,6 +32,7 @@ public partial class App : Application
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;
         mainWindow.Show();
+        mainWindow.StartBackgroundUpdateCheck();
     }
 
     private void RunSelfCheck()

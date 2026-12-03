@@ -11,6 +11,7 @@ public sealed class AppSettings
     public string Language { get; set; } = "pt-BR"; // "pt-BR" or "en"
     public string Theme { get; set; } = "Dark";     // "Dark", "Light", "System"
     public bool MinimizeToTray { get; set; } = true;
+    public bool AutoCheckUpdates { get; set; } = true;
     public bool StartWatcherOnLaunch { get; set; } = true;
     public bool EnableWatcherSound { get; set; } = true;
     public bool EnableWatcherNotifications { get; set; } = true;

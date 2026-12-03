@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TheNetGuy.App.Services;
 using TheNetGuy.Core.Models;
+using TheNetGuy.Core.Services;
 using Wpf.Ui.Controls;
 
 namespace TheNetGuy.App.ViewModels;
@@ -38,6 +39,14 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _statusAdapterSummary = "—";
     [ObservableProperty] private string _statusWatcherSummary = "Watcher: 0/0";
     [ObservableProperty] private bool _isDarkTheme = true;
+
+    [ObservableProperty] private bool _isUpdateBannerVisible;
+    [ObservableProperty] private string _updateBannerTitle = string.Empty;
+    [ObservableProperty] private string _updateBannerDetail = string.Empty;
+    [ObservableProperty] private bool _isDownloadingUpdate;
+    [ObservableProperty] private double _updateDownloadPercent;
+    private UpdateCheckResult? _availableUpdate;
+    private CancellationTokenSource? _updateDownloadCts;
 
     public LocalizationService Loc => LocalizationService.Instance;
 
@@ -201,5 +210,94 @@ public sealed partial class MainViewModel : ObservableObject
         int offline = targets.Count(t => t.State == WatcherState.Offline);
         var stateLabel = AppServices.Current.Watcher.IsRunning ? "ON" : "PAUSED";
         StatusWatcherSummary = $"Watcher ({stateLabel}): {online} online / {offline} offline";
+    }
+
+    public async Task CheckForUpdatesQuietlyAsync()
+    {
+        if (!AppServices.Current.Settings.AutoCheckUpdates)
+            return;
+
+        try
+        {
+            await Task.Delay(2500);
+            var res = await AppServices.Current.AutoUpdate.CheckForUpdatesAsync();
+            if (res.IsSuccess && res.IsUpdateAvailable)
+            {
+                _availableUpdate = res;
+                bool pt = LocalizationService.Instance.Language == "pt-BR";
+                var sizeMb = res.AssetSizeBytes > 0 ? $" ({res.AssetSizeBytes / 1048576.0:F1} MB)" : "";
+                UpdateBannerTitle = pt
+                    ? $"Nova versão disponível: {res.TagName}{sizeMb}"
+                    : $"New version available: {res.TagName}{sizeMb}";
+                UpdateBannerDetail = pt
+                    ? $"Versão atual: v{res.CurrentVersion} — clique para baixar, validar SHA-256 e reiniciar automaticamente."
+                    : $"Current version: v{res.CurrentVersion} — click to download, verify SHA-256, and restart automatically.";
+                IsUpdateBannerVisible = true;
+            }
+        }
+        catch { /* background check should stay silent when offline */ }
+    }
+
+    [RelayCommand]
+    private async Task InstallAvailableUpdateAsync()
+    {
+        if (IsDownloadingUpdate || _availableUpdate is null) return;
+        IsDownloadingUpdate = true;
+        UpdateDownloadPercent = 0;
+        _updateDownloadCts = new CancellationTokenSource();
+        bool pt = LocalizationService.Instance.Language == "pt-BR";
+
+        try
+        {
+            var progress = new Progress<UpdateDownloadProgress>(p =>
+            {
+                UpdateDownloadPercent = p.Percent;
+                double dlMb = p.BytesDownloaded / 1048576.0;
+                double totMb = p.TotalBytes / 1048576.0;
+                UpdateBannerDetail = p.TotalBytes > 0
+                    ? (pt ? $"Baixando atualização: {dlMb:F1} / {totMb:F1} MB ({p.Percent:F0}%)..." : $"Downloading update: {dlMb:F1} / {totMb:F1} MB ({p.Percent:F0}%)...")
+                    : (pt ? $"Baixando atualização: {dlMb:F1} MB..." : $"Downloading update: {dlMb:F1} MB...");
+            });
+
+            var exePath = await AppServices.Current.AutoUpdate.DownloadAndVerifyUpdateAsync(_availableUpdate, progress, _updateDownloadCts.Token);
+            UpdateBannerDetail = pt ? "SHA-256 verificado! Aplicando atualização e reiniciando..." : "SHA-256 verified! Applying update and restarting...";
+
+            if (AutoUpdateService.LaunchSelfUpdaterAndPrepareExit(exePath, out var err))
+            {
+                AppServices.Current.RequestRestartForUpdate();
+            }
+            else
+            {
+                UpdateBannerDetail = err ?? "Failed to launch updater.";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateBannerDetail = pt ? "Download cancelado." : "Download cancelled.";
+        }
+        catch (Exception ex)
+        {
+            UpdateBannerDetail = ex.Message;
+        }
+        finally
+        {
+            IsDownloadingUpdate = false;
+            _updateDownloadCts?.Dispose();
+            _updateDownloadCts = null;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenUpdateReleaseNotes()
+    {
+        if (!string.IsNullOrWhiteSpace(_availableUpdate?.ReleaseUrl))
+            AppServices.OpenUrlInBrowser(_availableUpdate.ReleaseUrl);
+    }
+
+    [RelayCommand]
+    private void DismissUpdateBanner()
+    {
+        _updateDownloadCts?.Cancel();
+        IsUpdateBannerVisible = false;
     }
 }

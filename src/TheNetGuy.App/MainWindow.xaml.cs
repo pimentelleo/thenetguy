@@ -41,6 +41,19 @@ public partial class MainWindow : FluentWindow
         _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         _statusTimer.Tick += (_, _) => _vm.UpdateStatusBar();
         _statusTimer.Start();
+
+        AppServices.Current.RestartForUpdateRequested += OnRestartForUpdateRequested;
+    }
+
+    public void StartBackgroundUpdateCheck() => _ = _vm.CheckForUpdatesQuietlyAsync();
+
+    private void OnRestartForUpdateRequested()
+    {
+        Dispatcher.Invoke(() =>
+        {
+            ForceClose();
+            Application.Current.Shutdown(0);
+        });
     }
 
     private static UserControl CreateToolView(string key) => key switch
@@ -81,6 +94,7 @@ public partial class MainWindow : FluentWindow
 
     public void ForceClose()
     {
+        AppServices.Current.RestartForUpdateRequested -= OnRestartForUpdateRequested;
         _isExplicitExit = true;
         _statusTimer.Stop();
         _tray.Dispose();

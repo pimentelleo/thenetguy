@@ -296,6 +296,49 @@ public sealed class CoreServicesTests
     }
 
     [Fact]
+    public void AutoUpdate_ParsesSemVerReleaseJsonAndSha256Sums()
+    {
+        Assert.True(AutoUpdateService.TryParseSemVer("v1.2.3+abc123", out var v));
+        Assert.Equal(new Version(1, 2, 3), v);
+
+        const string sampleRelease = """
+            {
+              "tag_name": "v1.2.0",
+              "name": "TheNetGuy v1.2.0",
+              "body": "- Added auto updater",
+              "html_url": "https://github.com/pimentelleo/thenetguy/releases/tag/v1.2.0",
+              "published_at": "2026-12-03T12:00:00Z",
+              "assets": [
+                {
+                  "name": "TheNetGuy-win-x64.exe",
+                  "size": 78900000,
+                  "digest": "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+                  "browser_download_url": "https://github.com/pimentelleo/thenetguy/releases/download/v1.2.0/TheNetGuy-win-x64.exe"
+                },
+                {
+                  "name": "SHA256SUMS.txt",
+                  "browser_download_url": "https://github.com/pimentelleo/thenetguy/releases/download/v1.2.0/SHA256SUMS.txt"
+                }
+              ]
+            }
+            """;
+
+        var newer = AutoUpdateService.ParseLatestReleaseJson(sampleRelease, new Version(1, 1, 0));
+        Assert.True(newer.IsSuccess);
+        Assert.True(newer.IsUpdateAvailable);
+        Assert.Equal("1.2.0", newer.LatestVersion);
+        Assert.Equal("abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789", newer.ExpectedSha256);
+
+        var same = AutoUpdateService.ParseLatestReleaseJson(sampleRelease, new Version(1, 2, 0));
+        Assert.True(same.IsSuccess);
+        Assert.False(same.IsUpdateAvailable);
+
+        const string sums = "9d9f3a71e23c7d8789ec05b327ba7e25fce6af7523b51e16d3e2f2a6a9cbcbd7  TheNetGuy-win-x64.exe\n";
+        Assert.Equal("9d9f3a71e23c7d8789ec05b327ba7e25fce6af7523b51e16d3e2f2a6a9cbcbd7",
+            AutoUpdateService.ParseSha256Sums(sums, "TheNetGuy-win-x64.exe"));
+    }
+
+    [Fact]
     public void ExportAndStorage_RoundTrip()
     {
         var tmpDir = Path.Combine(Path.GetTempPath(), "TheNetGuyTest_" + Guid.NewGuid().ToString("N"));

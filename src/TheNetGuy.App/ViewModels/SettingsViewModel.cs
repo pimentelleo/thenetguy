@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
 using TheNetGuy.App.Services;
 using TheNetGuy.Core.Models;
+using TheNetGuy.Core.Services;
 
 namespace TheNetGuy.App.ViewModels;
 
@@ -27,6 +28,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _selectedLanguage;
     [ObservableProperty] private string _selectedTheme;
     [ObservableProperty] private bool _minimizeToTray;
+    [ObservableProperty] private bool _autoCheckUpdates;
     [ObservableProperty] private bool _startWatcherOnLaunch;
     [ObservableProperty] private bool _enableWatcherNotifications;
     [ObservableProperty] private bool _enableWatcherSound;
@@ -36,16 +38,29 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _newFavNotes = string.Empty;
     [ObservableProperty] private string _aboutInfo;
 
+    [ObservableProperty] private string _currentVersionText;
+    [ObservableProperty] private string _updateStatusText = string.Empty;
+    [ObservableProperty] private bool _isCheckingUpdates;
+    [ObservableProperty] private bool _isUpdateAvailable;
+    [ObservableProperty] private bool _isDownloadingUpdate;
+    [ObservableProperty] private double _updateProgressPercent;
+    [ObservableProperty] private string _updateReleaseNotes = string.Empty;
+    private UpdateCheckResult? _latestUpdate;
+
     public SettingsViewModel()
     {
         var s = AppServices.Current.Settings;
         _selectedLanguage = s.Language;
         _selectedTheme = s.Theme;
         _minimizeToTray = s.MinimizeToTray;
+        _autoCheckUpdates = s.AutoCheckUpdates;
         _startWatcherOnLaunch = s.StartWatcherOnLaunch;
         _enableWatcherNotifications = s.EnableWatcherNotifications;
         _enableWatcherSound = s.EnableWatcherSound;
         _customIperf3Path = s.CustomIperf3Path;
+
+        var ver = AutoUpdateService.GetCurrentVersionString();
+        _currentVersionText = $"v{ver}";
 
         var hidden = new HashSet<string>(s.HiddenTools, StringComparer.OrdinalIgnoreCase);
         (string Key, string Loc)[] tools =
@@ -69,7 +84,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         foreach (var fav in AppServices.Current.Storage.LoadFavorites())
             Favorites.Add(fav);
 
-        _aboutInfo = $"TheNetGuy v1.0.1 (.NET 10 WPF Fluent UI)  •  Embedded IEEE OUI Vendor DB: {AppServices.Current.Oui.EntryCount:N0} entries  •  Data folder: {AppServices.Current.Storage.BaseDirectory}";
+        _aboutInfo = $"TheNetGuy v{ver} (.NET 10 WPF Fluent UI)  •  Embedded IEEE OUI Vendor DB: {AppServices.Current.Oui.EntryCount:N0} entries  •  Data folder: {AppServices.Current.Storage.BaseDirectory}";
     }
 
     partial void OnSelectedLanguageChanged(string value)
@@ -87,10 +102,104 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     partial void OnMinimizeToTrayChanged(bool value) { AppServices.Current.Settings.MinimizeToTray = value; AppServices.Current.SaveSettings(); }
+    partial void OnAutoCheckUpdatesChanged(bool value) { AppServices.Current.Settings.AutoCheckUpdates = value; AppServices.Current.SaveSettings(); }
     partial void OnStartWatcherOnLaunchChanged(bool value) { AppServices.Current.Settings.StartWatcherOnLaunch = value; AppServices.Current.SaveSettings(); }
     partial void OnEnableWatcherNotificationsChanged(bool value) { AppServices.Current.Settings.EnableWatcherNotifications = value; AppServices.Current.SaveSettings(); }
     partial void OnEnableWatcherSoundChanged(bool value) { AppServices.Current.Settings.EnableWatcherSound = value; AppServices.Current.SaveSettings(); }
     partial void OnCustomIperf3PathChanged(string value) { AppServices.Current.Settings.CustomIperf3Path = value; AppServices.Current.SaveSettings(); }
+
+    [RelayCommand]
+    private async Task CheckForUpdatesAsync()
+    {
+        if (IsCheckingUpdates || IsDownloadingUpdate) return;
+        IsCheckingUpdates = true;
+        IsUpdateAvailable = false;
+        UpdateReleaseNotes = string.Empty;
+        bool pt = LocalizationService.Instance.Language == "pt-BR";
+        UpdateStatusText = pt ? "Consultando GitHub Releases..." : "Checking GitHub Releases...";
+
+        try
+        {
+            var res = await AppServices.Current.AutoUpdate.CheckForUpdatesAsync();
+            if (!res.IsSuccess)
+            {
+                UpdateStatusText = res.Error ?? (pt ? "Falha ao verificar atualizações." : "Failed to check for updates.");
+                return;
+            }
+
+            _latestUpdate = res;
+            if (res.IsUpdateAvailable)
+            {
+                IsUpdateAvailable = true;
+                var sizeMb = res.AssetSizeBytes > 0 ? $" ({res.AssetSizeBytes / 1048576.0:F1} MB)" : "";
+                UpdateStatusText = pt
+                    ? $"Nova versão disponível: {res.TagName}{sizeMb}"
+                    : $"New version available: {res.TagName}{sizeMb}";
+                UpdateReleaseNotes = res.ReleaseNotes;
+            }
+            else
+            {
+                UpdateStatusText = pt
+                    ? $"Você já está na versão mais recente ({CurrentVersionText})."
+                    : $"You are already on the latest version ({CurrentVersionText}).";
+            }
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task DownloadAndInstallUpdateAsync()
+    {
+        if (IsDownloadingUpdate || _latestUpdate is null) return;
+        IsDownloadingUpdate = true;
+        UpdateProgressPercent = 0;
+        bool pt = LocalizationService.Instance.Language == "pt-BR";
+
+        try
+        {
+            var progress = new Progress<UpdateDownloadProgress>(p =>
+            {
+                UpdateProgressPercent = p.Percent;
+                double dlMb = p.BytesDownloaded / 1048576.0;
+                double totMb = p.TotalBytes / 1048576.0;
+                UpdateStatusText = p.TotalBytes > 0
+                    ? (pt ? $"Baixando {dlMb:F1} / {totMb:F1} MB ({p.Percent:F0}%)..." : $"Downloading {dlMb:F1} / {totMb:F1} MB ({p.Percent:F0}%)...")
+                    : (pt ? $"Baixando {dlMb:F1} MB..." : $"Downloading {dlMb:F1} MB...");
+            });
+
+            var exePath = await AppServices.Current.AutoUpdate.DownloadAndVerifyUpdateAsync(_latestUpdate, progress);
+            UpdateStatusText = pt ? "SHA-256 verificado! Aplicando atualização e reiniciando..." : "SHA-256 verified! Applying update and restarting...";
+
+            if (AutoUpdateService.LaunchSelfUpdaterAndPrepareExit(exePath, out var err))
+            {
+                AppServices.Current.RequestRestartForUpdate();
+            }
+            else
+            {
+                UpdateStatusText = err ?? "Failed to launch updater.";
+            }
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusText = ex.Message;
+        }
+        finally
+        {
+            IsDownloadingUpdate = false;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenReleasePage()
+    {
+        var url = !string.IsNullOrWhiteSpace(_latestUpdate?.ReleaseUrl)
+            ? _latestUpdate.ReleaseUrl
+            : $"https://github.com/{AutoUpdateService.DefaultOwner}/{AutoUpdateService.DefaultRepo}/releases";
+        AppServices.OpenUrlInBrowser(url);
+    }
 
     private void SaveMenuVisibility()
     {
