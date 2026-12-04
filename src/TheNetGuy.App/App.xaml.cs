@@ -145,6 +145,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         AppServices.Current.Watcher.Dispose();
+        AppServices.Current.LanSpeedTest.Dispose();
         base.OnExit(e);
     }
 }

@@ -27,6 +27,7 @@ public sealed class AppServices
     public WatcherService Watcher { get; }
     public IperfService Iperf { get; }
     public SpeedTestService SpeedTest { get; }
+    public LanSpeedTestService LanSpeedTest { get; }
     public WakeOnLanService Wol { get; }
     public ConnectionsService Connections { get; }
     public NetworkUsageService NetworkUsage { get; }
@@ -58,6 +59,7 @@ public sealed class AppServices
         Watcher = new WatcherService(Ping, Storage);
         Iperf = new IperfService();
         SpeedTest = new SpeedTestService(NetworkInfo, Storage);
+        LanSpeedTest = new LanSpeedTestService(Storage);
         Wol = new WakeOnLanService();
         Connections = new ConnectionsService();
         NetworkUsage = new NetworkUsageService(Storage);

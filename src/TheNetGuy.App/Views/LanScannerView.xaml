@@ -72,6 +72,7 @@
                         <MenuItem Header="{Binding [Ctx_SendPortScan], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding SendToPortScanCommand}" />
                         <MenuItem Header="{Binding [Ctx_SendTraceroute], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding SendToTracerouteCommand}" />
                         <MenuItem Header="{Binding [Ctx_SendMtr], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding SendToMtrCommand}" />
+                        <MenuItem Header="{Binding [Ctx_SendLanSpeed], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding SendToLanSpeedTestCommand}" />
                         <MenuItem Header="{Binding [Ctx_SendWol], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding SendToWolCommand}" />
                         <MenuItem Header="{Binding [Ctx_AddWatcher], Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding SendToWatcherCommand}" />
                         <Separator />
@@ -124,6 +125,7 @@
                             <ui:Button Command="{Binding SendToPortScanCommand}" Appearance="Secondary" Margin="0,0,6,6" Padding="9,5" Content="Ports" />
                             <ui:Button Command="{Binding SendToTracerouteCommand}" Appearance="Secondary" Margin="0,0,6,6" Padding="9,5" Content="Trace" />
                             <ui:Button Command="{Binding SendToMtrCommand}" Appearance="Secondary" Margin="0,0,6,6" Padding="9,5" Content="MTR" />
+                            <ui:Button Command="{Binding SendToLanSpeedTestCommand}" Appearance="Secondary" Margin="0,0,6,6" Padding="9,5" Content="Speed" />
                             <ui:Button Command="{Binding SendToWolCommand}" Appearance="Secondary" Margin="0,0,6,6" Padding="9,5" Content="WoL" />
                             <ui:Button Command="{Binding SendToWatcherCommand}" Appearance="Secondary" Margin="0,0,6,6" Padding="9,5" Content="Watch" />
                             <ui:Button Command="{Binding OpenWebCommand}" Appearance="Secondary" Margin="0,0,6,6" Padding="9,5" Content="Web" />

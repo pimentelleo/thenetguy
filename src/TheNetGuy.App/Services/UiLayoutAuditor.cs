@@ -40,6 +40,22 @@ public static class UiLayoutAuditor
 
             if (vm.CurrentView is DependencyObject viewRoot)
                 AuditTree(key, viewRoot, issues, includeOnlyButtonsAndIcons: false);
+
+            // Also audit LAN Peer-to-Peer Client and Server sub-modes in SpeedTestView
+            if (key == "SpeedTest" && vm.CurrentView is DependencyObject spdRoot && vm.CurrentView.DataContext is SpeedTestViewModel spdVm)
+            {
+                spdVm.SetLanModeCommand.Execute(null);
+                spdVm.SetLanClientRoleCommand.Execute(null);
+                PumpDispatcher(); win.UpdateLayout(); PumpDispatcher();
+                AuditTree("SpeedTest-LanClient", spdRoot, issues, includeOnlyButtonsAndIcons: false);
+
+                spdVm.SetLanServerRoleCommand.Execute(null);
+                PumpDispatcher(); win.UpdateLayout(); PumpDispatcher();
+                AuditTree("SpeedTest-LanServer", spdRoot, issues, includeOnlyButtonsAndIcons: false);
+
+                spdVm.SetInternetModeCommand.Execute(null);
+                PumpDispatcher(); win.UpdateLayout();
+            }
         }
 
         return issues;

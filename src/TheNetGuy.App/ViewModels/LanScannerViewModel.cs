@@ -153,6 +153,9 @@ public sealed partial class LanScannerViewModel : ObservableObject, ITargetRecei
     private void SendToMtr() { if (SelectedHost is not null) AppServices.Current.NavigateTo("Mtr", SelectedHost.IpAddress, autoStart: true); }
 
     [RelayCommand]
+    private void SendToLanSpeedTest() { if (SelectedHost is not null) AppServices.Current.NavigateTo("SpeedTest", SelectedHost.IpAddress, autoStart: false); }
+
+    [RelayCommand]
     private void SendToWol()
     {
         if (SelectedHost is not null && !string.IsNullOrWhiteSpace(SelectedHost.MacAddress))

@@ -7,32 +7,230 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="260" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="245" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!-- Header + Internet / LAN Segmented Switch -->
         <Grid Grid.Row="0" Margin="0,0,0,10">
             <StackPanel>
                 <TextBlock Text="{Binding [Nav_SpeedTest], Source={x:Static svc:LocalizationService.Instance}}" Style="{StaticResource PageTitleStyle}" />
-                <TextBlock Text="{Binding ServerSummary}" Style="{StaticResource MutedLabelStyle}" />
+                <TextBlock Text="{Binding ServerSummary}" Style="{StaticResource MutedLabelStyle}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <ui:Button Command="{Binding StartCommand}" Appearance="Primary" Margin="0,0,6,0"
-                           IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
+                <!-- Internet | LAN (Peer-to-Peer) Switch -->
+                <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="2"
+                        Margin="0,0,10,0">
                     <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon Symbol="TopSpeed24" FontSize="16" Margin="0,0,6,0" />
-                        <TextBlock Text="{Binding [Btn_Start], Source={x:Static svc:LocalizationService.Instance}}" />
+                        <Button Command="{Binding SetInternetModeCommand}"
+                                Content="{Binding [Spd_ModeInternet], Source={x:Static svc:LocalizationService.Instance}}"
+                                Padding="10,4" FontSize="12" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsInternetMode}" Value="True">
+                                            <Setter Property="Background" Value="#0EA5E9" />
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Command="{Binding SetLanModeCommand}"
+                                Content="{Binding [Spd_ModeLan], Source={x:Static svc:LocalizationService.Instance}}"
+                                Padding="10,4" FontSize="12" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsLanMode}" Value="True">
+                                            <Setter Property="Background" Value="#0EA5E9" />
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </StackPanel>
-                </ui:Button>
-                <ui:Button Command="{Binding StopCommand}" Appearance="Danger" Margin="0,0,6,0" IsEnabled="{Binding IsRunning}"
-                           Content="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Visibility="{Binding ShowHeaderStartStop, Converter={StaticResource BoolToVis}}">
+                    <ui:Button Command="{Binding StartCommand}" Appearance="Primary" Margin="0,0,6,0"
+                               IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="TopSpeed24" FontSize="16" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding [Btn_Start], Source={x:Static svc:LocalizationService.Instance}}" />
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button Command="{Binding StopCommand}" Appearance="Danger" Margin="0,0,6,0" IsEnabled="{Binding IsRunning}"
+                               Content="{Binding [Btn_Stop], Source={x:Static svc:LocalizationService.Instance}}" />
+                </StackPanel>
                 <ui:Button Command="{Binding ExportCommand}" Appearance="Secondary" Content="{Binding [Btn_Export], Source={x:Static svc:LocalizationService.Instance}}" />
             </StackPanel>
         </Grid>
 
+        <!-- LAN Peer-to-Peer Control Bar (Visible only in LAN mode) -->
+        <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,10"
+                Visibility="{Binding IsLanMode, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <WrapPanel VerticalAlignment="Center">
+                    <!-- Client / Server Role Toggle -->
+                    <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="2" Margin="0,2,12,2">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Command="{Binding SetLanClientRoleCommand}"
+                                    Content="{Binding [Spd_RoleClient], Source={x:Static svc:LocalizationService.Instance}}"
+                                    Padding="9,4" FontSize="11.5" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLanClientRole}" Value="True">
+                                                <Setter Property="Background" Value="#0EA5E9" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Command="{Binding SetLanServerRoleCommand}"
+                                    Content="{Binding [Spd_RoleServer], Source={x:Static svc:LocalizationService.Instance}}"
+                                    Padding="9,4" FontSize="11.5" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLanServerVisible}" Value="True">
+                                                <Setter Property="Background" Value="#22C55E" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Client Controls -->
+                    <WrapPanel VerticalAlignment="Center" Visibility="{Binding IsLanClientRole, Converter={StaticResource BoolToVis}}">
+                        <ui:TextBox Width="210" Margin="0,2,8,2"
+                                    Text="{Binding PeerHost, UpdateSourceTrigger=PropertyChanged}"
+                                    PlaceholderText="Peer IP / Hostname"
+                                    FontFamily="Consolas"
+                                    KeyDown="PeerHost_KeyDown" />
+                        <TextBlock Text="Port:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                        <ui:TextBox Width="74" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding PeerPort}" Margin="0,2,10,2" />
+                        <TextBlock Text="Streams:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                        <ui:TextBox Width="60" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding LanStreams}" Margin="0,2,10,2" />
+                        <TextBlock Text="Dur (s):" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                        <ui:TextBox Width="60" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding LanDurationSeconds}" Margin="0,2,10,2" />
+                        <ui:Button Command="{Binding DiscoverPeersCommand}" Appearance="Secondary" Margin="0,2,0,2"
+                                   IsEnabled="{Binding IsDiscoveringPeers, Converter={StaticResource InverseBool}}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Desktop24" FontSize="14" Margin="0,0,5,0" />
+                                <TextBlock Text="{Binding [Spd_FindPeers], Source={x:Static svc:LocalizationService.Instance}}" />
+                            </StackPanel>
+                        </ui:Button>
+                    </WrapPanel>
+
+                    <!-- Server Controls -->
+                    <WrapPanel VerticalAlignment="Center" Visibility="{Binding IsLanServerVisible, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Port:" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,4,2" />
+                        <ui:TextBox Width="74" Style="{StaticResource CompactNumericTextBoxStyle}" Text="{Binding PeerPort}"
+                                    IsEnabled="{Binding IsServerRunning, Converter={StaticResource InverseBool}}" Margin="0,2,8,2" />
+                        <ui:Button Command="{Binding StartServerCommand}" Appearance="Primary" Margin="0,2,6,2"
+                                   IsEnabled="{Binding IsServerRunning, Converter={StaticResource InverseBool}}"
+                                   Content="{Binding [Spd_StartServer], Source={x:Static svc:LocalizationService.Instance}}" />
+                        <ui:Button Command="{Binding StopServerCommand}" Appearance="Danger" Margin="0,2,12,2"
+                                   IsEnabled="{Binding IsServerRunning}"
+                                   Content="{Binding [Spd_StopServer], Source={x:Static svc:LocalizationService.Instance}}" />
+                        <TextBlock Text="{Binding [Spd_LocalEndpoints], Source={x:Static svc:LocalizationService.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,6,2" />
+                        <Border Background="#220EA5E9" CornerRadius="5" Padding="8,4" Margin="0,2,6,2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding LocalEndpointDisplay}" FontFamily="Consolas" FontWeight="Bold" FontSize="12.5" Foreground="#0EA5E9" />
+                        </Border>
+                        <ui:Button Command="{Binding CopyLocalEndpointCommand}" Appearance="Transparent" Padding="6,4" Margin="0,2,0,2" ToolTip="Copy IP:Port">
+                            <ui:SymbolIcon Symbol="Copy24" FontSize="14" />
+                        </ui:Button>
+                    </WrapPanel>
+                </WrapPanel>
+
+                <!-- Discovered LAN Peers Chips Row -->
+                <WrapPanel Margin="0,6,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding ShowDiscoveryRow, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding DiscoveryStatusText}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,2,8,2" />
+                    <ItemsControl ItemsSource="{Binding DiscoveredPeers}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ui:Button Command="{Binding DataContext.SelectPeerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding}"
+                                           Appearance="Secondary"
+                                           Padding="9,3"
+                                           Margin="0,2,6,2"
+                                           FontSize="11.5"
+                                           Content="{Binding DisplayLabel}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
         <!-- Gauge + Live Throughput Curves -->
-        <Grid Grid.Row="1" Margin="0,0,0,10">
+        <Grid Grid.Row="2" Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="320" />
                 <ColumnDefinition Width="12" />
@@ -41,6 +239,7 @@
 
             <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
                 <ctrl:SpeedGaugeControl ValueMbps="{Binding GaugeMbps}"
+                                        ScaleMaxMbps="{Binding GaugeMaxScaleMbps}"
                                         PhaseLabel="{Binding PhaseLabel}"
                                         AccentColor="{Binding GaugeAccentColor}" />
             </Border>
@@ -65,35 +264,35 @@
         </Grid>
 
         <!-- Key Results Strip -->
-        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,0,10">
+        <UniformGrid Grid.Row="3" Columns="4" Margin="0,0,0,10">
             <Border Style="{StaticResource CompactCardStyle}" Margin="0,0,8,0">
                 <StackPanel>
-                    <TextBlock Text="Ping" Style="{StaticResource MutedLabelStyle}" />
-                    <TextBlock Text="{Binding PingText}" Style="{StaticResource MetricValueStyle}" Foreground="#F59E0B" />
+                    <TextBlock Text="{Binding Metric1Label}" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding PingText}" Style="{StaticResource MetricValueStyle}" Foreground="#F59E0B" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource CompactCardStyle}" Margin="0,0,8,0">
                 <StackPanel>
-                    <TextBlock Text="Jitter" Style="{StaticResource MutedLabelStyle}" />
-                    <TextBlock Text="{Binding JitterText}" Style="{StaticResource MetricValueStyle}" />
+                    <TextBlock Text="{Binding Metric2Label}" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding JitterText}" Style="{StaticResource MetricValueStyle}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource CompactCardStyle}" Margin="0,0,8,0">
                 <StackPanel>
-                    <TextBlock Text="↓ Download" Style="{StaticResource MutedLabelStyle}" />
-                    <TextBlock Text="{Binding DownloadText}" Style="{StaticResource MetricValueStyle}" Foreground="#0EA5E9" />
+                    <TextBlock Text="{Binding Metric3Label}" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding DownloadText}" Style="{StaticResource MetricValueStyle}" Foreground="#0EA5E9" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource CompactCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="↑ Upload" Style="{StaticResource MutedLabelStyle}" />
-                    <TextBlock Text="{Binding UploadText}" Style="{StaticResource MetricValueStyle}" Foreground="#A855F7" />
+                    <TextBlock Text="{Binding Metric4Label}" Style="{StaticResource MutedLabelStyle}" />
+                    <TextBlock Text="{Binding UploadText}" Style="{StaticResource MetricValueStyle}" Foreground="#A855F7" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
         </UniformGrid>
 
         <!-- Speed Test History -->
-        <Border Grid.Row="3" Style="{StaticResource CompactCardStyle}">
+        <Border Grid.Row="4" Style="{StaticResource CompactCardStyle}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />

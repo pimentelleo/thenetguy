@@ -411,6 +411,42 @@ public sealed class SpeedTestResult
     public double UploadMbps { get; set; }
 }
 
+public sealed class LanSpeedPeer
+{
+    public string InstanceId { get; set; } = string.Empty;
+    public string MachineName { get; set; } = string.Empty;
+    public string IpAddress { get; set; } = string.Empty;
+    public int Port { get; set; } = 5252;
+    public string Version { get; set; } = string.Empty;
+    public DateTime DiscoveredAt { get; set; } = DateTime.Now;
+
+    public string Endpoint => $"{IpAddress}:{Port}";
+    public string DisplayLabel => string.IsNullOrWhiteSpace(MachineName)
+        ? Endpoint
+        : $"{MachineName} ({Endpoint})";
+}
+
+public sealed class LanSpeedTestConfig
+{
+    public string Host { get; set; } = string.Empty;
+    public int Port { get; set; } = 5252;
+    public int ParallelStreams { get; set; } = 4;
+    public int PhaseDurationSeconds { get; set; } = 6;
+}
+
+public sealed class LanServerStatusUpdate
+{
+    public bool IsRunning { get; set; }
+    public int Port { get; set; }
+    public string Phase { get; set; } = "IDLE";
+    public string ActiveClientIp { get; set; } = string.Empty;
+    public double LiveDownloadServeMbps { get; set; } // Server TX (client downloading)
+    public double LiveUploadReceiveMbps { get; set; } // Server RX (client uploading)
+    public double PeakMbps { get; set; }
+    public long TotalBytesServed { get; set; }
+    public int CompletedSessions { get; set; }
+}
+
 // ============================================================================
 // 9. Port Scanner
 // ============================================================================

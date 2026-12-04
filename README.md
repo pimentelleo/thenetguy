@@ -26,7 +26,7 @@ Download **`TheNetGuy-win-x64.exe`** directly from [**GitHub Releases**](https:/
 | **Traceroute** | ICMP and TCP traceroute with 3 probes per hop, reverse DNS, per-hop GeoIP/ASN, and hop latency chart. |
 | **MTR (WinMTR)** | Continuous WinMTR-style traceroute + ping per hop (`Loss %`, `Sent`, `Recv`, `Best`, `Avrg`, `Wrst`, `Last`, `Jitter`), IPv4 & IPv6, ICMP & TCP modes, live rDNS toggle, per-hop latency chart, GeoIP/ASN, and WinMTR TXT/HTML/CSV/JSON export. |
 | **iPerf** | TCP & UDP bandwidth Client & Server with a built-in native high-speed engine + automatic external `iperf3.exe` support. |
-| **Speed Test** | Internet speed test with animated circular speedometer gauge (Ping, Jitter, Download & Upload via Cloudflare Edge) and persistent history. |
+| **Speed Test** | Internet speed test (Cloudflare Edge) **+ LAN Peer-to-Peer Speed Test** between two TheNetGuy PCs on the same network (Ping, Jitter, multi-stream Download & Upload, UDP peer auto-discovery, live Server monitor, 1G/2.5G/10G auto-scaling gauge, and persistent history). |
 | **Port Scanner** | High-concurrency async TCP port scanner with presets (Common, Web, Databases, Windows/AD, Remote, 1–1024, Full), service names, and Banner Grabbing. |
 | **Whois** | Direct TCP port 43 WHOIS client with automatic multi-hop referral following (IANA → Registry/RIR → Registrar), structured summary cards, and RDAP fallback. |
 | **UPnP / DLNA Scanner** | SSDP multicast discovery (`239.255.255.250:1900`) with XML device description parsing, services list, and 1-click presentation URL launch. |

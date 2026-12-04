@@ -393,6 +393,81 @@ public sealed class CoreServicesTests
     }
 
     [Fact]
+    public async Task LanSpeedTest_FullEndToEndClientServerAndDiscovery()
+    {
+        var tmpDir = Path.Combine(Path.GetTempPath(), "TheNetGuyLanSpeedTest_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new StorageService(tmpDir);
+            using var serverSvc = new LanSpeedTestService(store);
+            using var clientSvc = new LanSpeedTestService(store);
+
+            var serverUpdates = new List<LanServerStatusUpdate>();
+            serverSvc.ServerStatusUpdated += u => { lock (serverUpdates) serverUpdates.Add(u); };
+
+            // Bind ephemeral TCP port (0) + UDP discovery
+            serverSvc.StartServer(port: 0, enableDiscovery: true);
+            Assert.True(serverSvc.IsServerRunning);
+            Assert.True(serverSvc.ListeningPort > 0);
+
+            // Verify host:port parsing
+            Assert.Equal(("192.168.1.50", 5252), LanSpeedTestService.ParseHostAndPort("192.168.1.50", 5252));
+            Assert.Equal(("192.168.1.50", 6000), LanSpeedTestService.ParseHostAndPort("192.168.1.50:6000", 5252));
+            Assert.Equal(("::1", 5252), LanSpeedTestService.ParseHostAndPort("[::1]:5252", 5252));
+
+            // Verify UDP discovery payload parsing + live discovery
+            var payload = LanSpeedTestService.BuildDiscoveryReplyPayload("inst1", "TEST-PC", serverSvc.ListeningPort, "1.3.0");
+            var parsedPeer = LanSpeedTestService.ParseDiscoveryReply(payload, IPAddress.Parse("192.168.100.25"));
+            Assert.NotNull(parsedPeer);
+            Assert.Equal("TEST-PC", parsedPeer!.MachineName);
+            Assert.Equal("192.168.100.25", parsedPeer.IpAddress);
+            Assert.Equal(serverSvc.ListeningPort, parsedPeer.Port);
+
+            var discovered = await clientSvc.DiscoverPeersAsync(listenMs: 800, includeSelf: true);
+            Assert.Contains(discovered, p => p.Port == serverSvc.ListeningPort);
+
+            // Run full Ping/Jitter + Download + Upload peer-to-peer test over loopback
+            var phasesSeen = new HashSet<string>();
+            var res = await clientSvc.RunClientTestAsync(
+                new LanSpeedTestConfig
+                {
+                    Host = "127.0.0.1",
+                    Port = serverSvc.ListeningPort,
+                    ParallelStreams = 2,
+                    PhaseDurationSeconds = 2
+                },
+                onLiveSample: (phase, _) => { lock (phasesSeen) phasesSeen.Add(phase); });
+
+            Assert.Contains("LAN:", res.ServerName);
+            Assert.Contains(Environment.MachineName, res.ServerName);
+            Assert.True(res.PingMs >= 0);
+            Assert.True(res.DownloadMbps > 10, $"Expected high loopback Download Mbps, got {res.DownloadMbps}");
+            Assert.True(res.UploadMbps > 10, $"Expected high loopback Upload Mbps, got {res.UploadMbps}");
+            Assert.Contains("Ping", phasesSeen);
+            Assert.Contains("Download", phasesSeen);
+            Assert.Contains("Upload", phasesSeen);
+
+            // Verify history persisted
+            var history = store.LoadSpeedTestHistory();
+            Assert.Single(history);
+            Assert.Equal(res.ServerName, history[0].ServerName);
+
+            // Verify server telemetry observed real traffic
+            lock (serverUpdates)
+            {
+                Assert.Contains(serverUpdates, u => u.TotalBytesServed > 0);
+            }
+
+            serverSvc.StopServer();
+            Assert.False(serverSvc.IsServerRunning);
+        }
+        finally
+        {
+            if (Directory.Exists(tmpDir)) Directory.Delete(tmpDir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void ExportAndStorage_RoundTrip()
     {
         var tmpDir = Path.Combine(Path.GetTempPath(), "TheNetGuyTest_" + Guid.NewGuid().ToString("N"));

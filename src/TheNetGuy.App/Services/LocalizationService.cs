@@ -154,7 +154,16 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["Ctx_SendWhois"] = "Enviar para Whois",
         ["Ctx_SendGeoPing"] = "Enviar para GeoPing",
         ["Ctx_SendWol"] = "Enviar para Wake on LAN",
-        ["Ctx_AddWatcher"] = "Monitorar no Watcher"
+        ["Ctx_AddWatcher"] = "Monitorar no Watcher",
+        ["Ctx_SendLanSpeed"] = "Teste de Velocidade (LAN)",
+        ["Spd_ModeInternet"] = "Internet",
+        ["Spd_ModeLan"] = "LAN (Peer-to-Peer)",
+        ["Spd_RoleClient"] = "Cliente (Testar Peer)",
+        ["Spd_RoleServer"] = "Servidor (Aguardar)",
+        ["Spd_FindPeers"] = "Procurar Peers",
+        ["Spd_StartServer"] = "Iniciar Servidor",
+        ["Spd_StopServer"] = "Parar Servidor",
+        ["Spd_LocalEndpoints"] = "Este PC (aponte o outro PC para):"
     };
 
     private static readonly Dictionary<string, string> En = new()
@@ -274,6 +283,15 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["Ctx_SendWhois"] = "Send to Whois",
         ["Ctx_SendGeoPing"] = "Send to GeoPing",
         ["Ctx_SendWol"] = "Send to Wake on LAN",
-        ["Ctx_AddWatcher"] = "Monitor in Watcher"
+        ["Ctx_AddWatcher"] = "Monitor in Watcher",
+        ["Ctx_SendLanSpeed"] = "LAN Speed Test",
+        ["Spd_ModeInternet"] = "Internet",
+        ["Spd_ModeLan"] = "LAN (Peer-to-Peer)",
+        ["Spd_RoleClient"] = "Client (Test Peer)",
+        ["Spd_RoleServer"] = "Server (Wait for Peer)",
+        ["Spd_FindPeers"] = "Find Peers",
+        ["Spd_StartServer"] = "Start Server",
+        ["Spd_StopServer"] = "Stop Server",
+        ["Spd_LocalEndpoints"] = "This PC (point the other PC to):"
     };
 }
