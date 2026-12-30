@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http;
 using TheNetGuy.Core.Models;
 
@@ -6,16 +7,22 @@ namespace TheNetGuy.Core.Services;
 
 public sealed class SpeedTestService
 {
+    private const string TraceUrl = "https://speed.cloudflare.com/cdn-cgi/trace";
+    private const string DownloadUrl = "https://speed.cloudflare.com/__down?bytes=25000000";
+    private const string UploadUrl = "https://speed.cloudflare.com/__up";
+
     private readonly NetworkInfoService _infoService;
     private readonly StorageService _storage;
 
     private static readonly HttpClient Http = new(new SocketsHttpHandler
     {
+        ConnectTimeout = TimeSpan.FromSeconds(4),
         MaxConnectionsPerServer = 16,
-        PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+        AutomaticDecompression = DecompressionMethods.None
     })
     {
-        Timeout = TimeSpan.FromSeconds(30)
+        Timeout = TimeSpan.FromSeconds(20)
     };
 
     static SpeedTestService()
@@ -33,28 +40,76 @@ public sealed class SpeedTestService
 
     public void ClearHistory() => _storage.SaveSpeedTestHistory([]);
 
+    public static string? ParseCloudflareColo(string? traceBody)
+    {
+        if (string.IsNullOrWhiteSpace(traceBody))
+            return null;
+
+        foreach (var rawLine in traceBody.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (rawLine.StartsWith("colo=", StringComparison.OrdinalIgnoreCase))
+            {
+                var colo = rawLine["colo=".Length..].Trim();
+                return string.IsNullOrEmpty(colo) ? null : colo;
+            }
+        }
+        return null;
+    }
+
     public async Task<SpeedTestResult> RunSpeedTestAsync(
         int parallelStreams = 4,
         int phaseDurationSeconds = 8,
         Action<string, double>? onLiveSample = null,
         CancellationToken ct = default)
     {
-        var pubIpTask = _infoService.GetPublicIpInfoAsync(ct);
+        using var pubIpCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        pubIpCts.CancelAfter(TimeSpan.FromSeconds(12));
+        var pubIpTask = FetchPublicIpSafeAsync(pubIpCts.Token);
 
-        // 1. Latency & Jitter (8 lightweight probes to Cloudflare edge)
+        // 1. Latency & Jitter via /cdn-cgi/trace (same Cloudflare Edge POP, no Worker stall)
         onLiveSample?.Invoke("Ping", 0);
-        var pingSamples = new List<double>();
-        for (int i = 0; i < 8; i++)
+        string? edgeColo = null;
+
+        // Warmup TCP+TLS keep-alive connection (bounded to 2.5s)
+        try
+        {
+            using var warmCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            warmCts.CancelAfter(TimeSpan.FromMilliseconds(2500));
+            using var warmResp = await Http.GetAsync(TraceUrl, warmCts.Token);
+            var traceText = await warmResp.Content.ReadAsStringAsync(warmCts.Token);
+            edgeColo = ParseCloudflareColo(traceText);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch { /* proceed to timed probes */ }
+
+        var pingSamples = new List<double>(6);
+        for (int i = 0; i < 6; i++)
         {
             ct.ThrowIfCancellationRequested();
-            var sw = Stopwatch.StartNew();
-            using var resp = await Http.GetAsync("https://speed.cloudflare.com/__down?bytes=0", ct);
-            sw.Stop();
-            if (i > 0) // skip cold TLS handshake
+            try
             {
+                using var probeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                probeCts.CancelAfter(TimeSpan.FromSeconds(2));
+                var sw = Stopwatch.StartNew();
+                using var resp = await Http.GetAsync(TraceUrl, HttpCompletionOption.ResponseHeadersRead, probeCts.Token);
+                // Drain small trace payload so the keep-alive socket returns cleanly to the pool
+                await resp.Content.ReadAsByteArrayAsync(probeCts.Token);
+                sw.Stop();
+
                 var ms = Math.Round(sw.Elapsed.TotalMilliseconds, 2);
                 pingSamples.Add(ms);
                 onLiveSample?.Invoke("Ping", ms);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch
+            {
+                // Skip individual timed-out probe instead of stalling the entire speed test
             }
         }
 
@@ -69,13 +124,31 @@ public sealed class SpeedTestService
         double uploadMbps = await MeasureUploadAsync(Math.Min(parallelStreams, 3), Math.Min(phaseDurationSeconds, 7),
             mbps => onLiveSample?.Invoke("Upload", mbps), ct);
 
-        var pubIp = await pubIpTask;
+        // Bound remaining wait on Public IP lookup so completion is always snappy
+        PublicIpInfo pubIp;
+        try
+        {
+            pubIp = await pubIpTask.WaitAsync(TimeSpan.FromSeconds(4), ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            pubIp = new PublicIpInfo();
+        }
+
+        var locationSuffix = !string.IsNullOrWhiteSpace(pubIp.City) && pubIp.City != "—"
+            ? pubIp.City
+            : edgeColo;
+
         var result = new SpeedTestResult
         {
             Timestamp = DateTime.Now,
-            ServerName = string.IsNullOrWhiteSpace(pubIp.City) || pubIp.City == "—"
+            ServerName = string.IsNullOrWhiteSpace(locationSuffix)
                 ? "Cloudflare Edge"
-                : $"Cloudflare Edge ({pubIp.City})",
+                : $"Cloudflare Edge ({locationSuffix})",
             PublicIp = pubIp.Ip,
             Isp = pubIp.Isp,
             PingMs = avgPing,
@@ -90,6 +163,18 @@ public sealed class SpeedTestService
         _storage.SaveSpeedTestHistory(history);
 
         return result;
+    }
+
+    private async Task<PublicIpInfo> FetchPublicIpSafeAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await _infoService.GetPublicIpInfoAsync(ct);
+        }
+        catch
+        {
+            return new PublicIpInfo();
+        }
     }
 
     private static async Task<double> MeasureDownloadAsync(
@@ -108,10 +193,13 @@ public sealed class SpeedTestService
             {
                 try
                 {
+                    // Fast 3s TTFB/header timeout so a stalled edge worker retries immediately
+                    using var headerCts = CancellationTokenSource.CreateLinkedTokenSource(phaseCts.Token);
+                    headerCts.CancelAfter(TimeSpan.FromSeconds(3));
                     using var resp = await Http.GetAsync(
-                        "https://speed.cloudflare.com/__down?bytes=25000000",
+                        DownloadUrl,
                         HttpCompletionOption.ResponseHeadersRead,
-                        phaseCts.Token);
+                        headerCts.Token);
                     await using var stream = await resp.Content.ReadAsStreamAsync(phaseCts.Token);
                     int read;
                     while ((read = await stream.ReadAsync(buf, phaseCts.Token)) > 0)
@@ -120,8 +208,15 @@ public sealed class SpeedTestService
                         Interlocked.Add(ref windowBytes, read);
                     }
                 }
-                catch (OperationCanceledException) { break; }
-                catch { await Task.Delay(200, phaseCts.Token); }
+                catch (OperationCanceledException) when (phaseCts.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch
+                {
+                    try { await Task.Delay(150, phaseCts.Token); }
+                    catch (OperationCanceledException) { break; }
+                }
             }
         }).ToArray();
 
@@ -164,15 +259,24 @@ public sealed class SpeedTestService
             {
                 try
                 {
+                    using var reqCts = CancellationTokenSource.CreateLinkedTokenSource(phaseCts.Token);
+                    reqCts.CancelAfter(TimeSpan.FromSeconds(5));
                     using var content = new ProgressByteContent(chunk, written =>
                     {
                         Interlocked.Add(ref totalBytes, written);
                         Interlocked.Add(ref windowBytes, written);
                     });
-                    using var resp = await Http.PostAsync("https://speed.cloudflare.com/__up", content, phaseCts.Token);
+                    using var resp = await Http.PostAsync(UploadUrl, content, reqCts.Token);
                 }
-                catch (OperationCanceledException) { break; }
-                catch { await Task.Delay(200, phaseCts.Token); }
+                catch (OperationCanceledException) when (phaseCts.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch
+                {
+                    try { await Task.Delay(150, phaseCts.Token); }
+                    catch (OperationCanceledException) { break; }
+                }
             }
         }).ToArray();
 
@@ -199,13 +303,17 @@ public sealed class SpeedTestService
 
     private sealed class ProgressByteContent(byte[] data, Action<int> onBytesWritten) : HttpContent
     {
-        protected override async Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context)
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+            => SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken)
         {
             const int slice = 32768;
             for (int offset = 0; offset < data.Length; offset += slice)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 int count = Math.Min(slice, data.Length - offset);
-                await stream.WriteAsync(data.AsMemory(offset, count));
+                await stream.WriteAsync(data.AsMemory(offset, count), cancellationToken);
                 onBytesWritten(count);
             }
         }

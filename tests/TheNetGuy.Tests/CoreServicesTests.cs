@@ -535,4 +535,13 @@ public sealed class CoreServicesTests
         Assert.Equal("en", LocalizationCatalog.NormalizeLanguage("sv-SE"));
         Assert.Contains(LocalizationCatalog.SupportedLanguages, l => l.Code == LocalizationCatalog.NormalizeLanguage(""));
     }
+
+    [Fact]
+    public void SpeedTest_ParsesCloudflareTraceColo()
+    {
+        const string sample = "fl=21f45\nh=speed.cloudflare.com\nip=177.10.20.30\ncolo=GRU\nloc=BR\n";
+        Assert.Equal("GRU", SpeedTestService.ParseCloudflareColo(sample));
+        Assert.Null(SpeedTestService.ParseCloudflareColo("ip=1.2.3.4\nloc=US\n"));
+        Assert.Null(SpeedTestService.ParseCloudflareColo(null));
+    }
 }
