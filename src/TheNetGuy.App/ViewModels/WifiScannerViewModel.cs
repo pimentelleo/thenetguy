@@ -57,17 +57,15 @@ public sealed partial class WifiScannerViewModel : ObservableObject
     {
         if (IsScanning) return;
         IsScanning = true;
-        bool pt = LocalizationService.Instance.Language == "pt-BR";
-        StatusText = pt ? "Ligando rádio Wi-Fi..." : "Enabling Wi-Fi radio...";
+        var loc = LocalizationService.Instance;
+        StatusText = loc["Msg_WifiEnablingRadio"];
 
         try
         {
             var (ok, err) = await AppServices.Current.Wifi.EnableWifiRadioAsync();
             if (!ok)
             {
-                WarningDetail = err ?? (pt
-                    ? "Não foi possível ligar o Wi-Fi automaticamente. Abra as Configurações do Windows."
-                    : "Could not enable Wi-Fi automatically. Please open Windows Settings.");
+                WarningDetail = err ?? loc["Msg_WifiEnableFailed"];
                 return;
             }
 
@@ -101,13 +99,12 @@ public sealed partial class WifiScannerViewModel : ObservableObject
     {
         if (IsScanning) return;
         IsScanning = true;
-        bool pt = LocalizationService.Instance.Language == "pt-BR";
-        StatusText = pt ? "Escaneando redes Wi-Fi..." : "Scanning Wi-Fi networks...";
+        StatusText = LocalizationService.Instance["Msg_WifiScanning"];
 
         try
         {
             var report = await AppServices.Current.Wifi.ScanAsync(triggerRescan);
-            ApplyDiagnosticBanner(report, pt);
+            ApplyDiagnosticBanner(report);
 
             var aps = report.AccessPoints;
             var prevBssid = SelectedAp?.Bssid;
@@ -148,8 +145,9 @@ public sealed partial class WifiScannerViewModel : ObservableObject
         }
     }
 
-    private void ApplyDiagnosticBanner(WifiScanReport report, bool pt)
+    private void ApplyDiagnosticBanner(WifiScanReport report)
     {
+        var loc = LocalizationService.Instance;
         HasWarningBanner = report.Status != WifiScanStatus.Ok;
         CanEnableWifiRadio = report.Status == WifiScanStatus.SoftwareRadioOff;
         ShowLocationSettingsButton = report.Status == WifiScanStatus.LocationPermissionDenied;
@@ -157,40 +155,28 @@ public sealed partial class WifiScannerViewModel : ObservableObject
         switch (report.Status)
         {
             case WifiScanStatus.SoftwareRadioOff:
-                WarningTitle = pt
-                    ? $"Wi-Fi está desligado ({report.AdapterName})"
-                    : $"Wi-Fi is turned OFF ({report.AdapterName})";
-                WarningDetail = pt
-                    ? "O rádio de software do adaptador Wi-Fi está desativado no Windows. Clique em 'Ligar Wi-Fi' para ativar e escanear."
-                    : "Your Wi-Fi adapter's software radio is disabled in Windows. Click 'Enable Wi-Fi' to turn it on and scan.";
+                WarningTitle = loc.Format("Msg_WifiSwOffTitle", report.AdapterName);
+                WarningDetail = loc["Msg_WifiSwOffDetail"];
                 break;
 
             case WifiScanStatus.HardwareRadioOff:
-                WarningTitle = pt
-                    ? $"Chave física do Wi-Fi desligada ({report.AdapterName})"
-                    : $"Wi-Fi hardware switch is OFF ({report.AdapterName})";
-                WarningDetail = pt
-                    ? "Ative a tecla/chave física de Wi-Fi do computador e clique em Escanear."
-                    : "Turn on your PC's physical Wi-Fi switch or Fn key, then click Scan.";
+                WarningTitle = loc.Format("Msg_WifiHwOffTitle", report.AdapterName);
+                WarningDetail = loc["Msg_WifiHwOffDetail"];
                 break;
 
             case WifiScanStatus.LocationPermissionDenied:
-                WarningTitle = pt
-                    ? "Permissão de Localização do Windows necessária (Windows 11)"
-                    : "Windows Location Permission Required (Windows 11)";
-                WarningDetail = pt
-                    ? "O Windows 11 exige permissão de Localização para apps desktop lerem redes Wi-Fi próximas (BSSID). Abra Config. Localização e ative 'Permitir que apps da área de trabalho acessem sua localização'."
-                    : "Windows 11 requires Location Services for desktop apps to scan nearby Wi-Fi BSSIDs. Open Location Settings and enable 'Let desktop apps access your location'.";
+                WarningTitle = loc["Msg_WifiLocTitle"];
+                WarningDetail = loc["Msg_WifiLocDetail"];
                 break;
 
             case WifiScanStatus.NoAdapter:
-                WarningTitle = pt ? "Nenhum adaptador Wi-Fi encontrado" : "No Wi-Fi adapter found";
+                WarningTitle = loc["Msg_WifiNoAdapter"];
                 WarningDetail = report.Message ?? string.Empty;
                 break;
 
             case WifiScanStatus.ServiceUnavailable:
             case WifiScanStatus.Error:
-                WarningTitle = pt ? "Erro ao acessar o serviço Wi-Fi (WLAN AutoConfig)" : "Error accessing Windows WLAN service";
+                WarningTitle = loc["Msg_WifiServiceError"];
                 WarningDetail = report.Message ?? string.Empty;
                 break;
 

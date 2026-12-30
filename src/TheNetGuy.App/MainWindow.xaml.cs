@@ -47,6 +47,29 @@ public partial class MainWindow : FluentWindow
 
     public void StartBackgroundUpdateCheck() => _ = _vm.CheckForUpdatesQuietlyAsync();
 
+    private void LanguageButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement btn) return;
+
+        var menu = new ContextMenu { PlacementTarget = btn };
+        var active = LocalizationService.Instance.Language;
+
+        foreach (var lang in LocalizationService.Instance.SupportedLanguages)
+        {
+            var code = lang.Code;
+            var item = new System.Windows.Controls.MenuItem
+            {
+                Header = lang.NativeName,
+                IsCheckable = true,
+                IsChecked = string.Equals(code, active, StringComparison.OrdinalIgnoreCase)
+            };
+            item.Click += (_, _) => _vm.SetLanguageCommand.Execute(code);
+            menu.Items.Add(item);
+        }
+
+        menu.IsOpen = true;
+    }
+
     private void OnRestartForUpdateRequested()
     {
         Dispatcher.Invoke(() =>
@@ -114,10 +137,7 @@ public partial class MainWindow : FluentWindow
         {
             e.Cancel = true;
             Hide();
-            _tray.ShowBalloon("TheNetGuy",
-                LocalizationService.Instance.Language == "pt-BR"
-                    ? "Executando em segundo plano na bandeja do sistema."
-                    : "Running in the background in the system tray.");
+            _tray.ShowBalloon("TheNetGuy", LocalizationService.Instance["Tray_MinimizedToTray"]);
             return;
         }
 

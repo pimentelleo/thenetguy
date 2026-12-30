@@ -230,9 +230,7 @@ public sealed partial class InfoViewModel : ObservableObject
         }
         else
         {
-            WifiSummaryText = LocalizationService.Instance.Language == "pt-BR"
-                ? "Wi-Fi desconectado ou indisponível"
-                : "Wi-Fi disconnected or unavailable";
+            WifiSummaryText = LocalizationService.Instance["Msg_WifiDisconnected"];
         }
     }
 }

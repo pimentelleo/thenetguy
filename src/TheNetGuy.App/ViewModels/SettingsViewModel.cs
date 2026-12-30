@@ -22,7 +22,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public ObservableCollection<ToolVisibilityToggle> ToolToggles { get; } = [];
     public ObservableCollection<FavoriteHost> Favorites { get; } = [];
 
-    public IReadOnlyList<string> Languages { get; } = ["pt-BR", "en"];
+    public IReadOnlyList<LanguageOption> Languages => LocalizationCatalog.SupportedLanguages;
     public IReadOnlyList<string> Themes { get; } = ["Dark", "Light", "System"];
 
     [ObservableProperty] private string _selectedLanguage;
@@ -53,7 +53,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public SettingsViewModel()
     {
         var s = AppServices.Current.Settings;
-        _selectedLanguage = s.Language;
+        _selectedLanguage = LocalizationService.Instance.Language;
         _selectedTheme = s.Theme;
         _minimizeToTray = s.MinimizeToTray;
         _autoCheckUpdates = s.AutoCheckUpdates;
@@ -89,13 +89,25 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         var channelLabel = IsStorePackaged ? "Microsoft Store (MSIX)" : "Portable";
         _aboutInfo = $"TheNetGuy v{ver} ({channelLabel} • .NET 10 WPF Fluent UI)  •  Embedded IEEE OUI Vendor DB: {AppServices.Current.Oui.EntryCount:N0} entries  •  Data folder: {AppServices.Current.Storage.BaseDirectory}";
+
+        LocalizationService.Instance.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(LocalizationService.Language))
+                SelectedLanguage = LocalizationService.Instance.Language;
+        };
     }
 
     partial void OnSelectedLanguageChanged(string value)
     {
-        AppServices.Current.Settings.Language = value;
-        LocalizationService.Instance.Language = value;
-        AppServices.Current.SaveSettings();
+        if (string.IsNullOrWhiteSpace(value)) return;
+        var norm = LocalizationCatalog.NormalizeLanguage(value);
+        if (!string.Equals(LocalizationService.Instance.Language, norm, StringComparison.Ordinal))
+            LocalizationService.Instance.Language = norm;
+        if (!string.Equals(AppServices.Current.Settings.Language, norm, StringComparison.Ordinal))
+        {
+            AppServices.Current.Settings.Language = norm;
+            AppServices.Current.SaveSettings();
+        }
     }
 
     partial void OnSelectedThemeChanged(string value)
@@ -119,15 +131,15 @@ public sealed partial class SettingsViewModel : ObservableObject
         IsCheckingUpdates = true;
         IsUpdateAvailable = false;
         UpdateReleaseNotes = string.Empty;
-        bool pt = LocalizationService.Instance.Language == "pt-BR";
-        UpdateStatusText = pt ? "Consultando GitHub Releases..." : "Checking GitHub Releases...";
+        var loc = LocalizationService.Instance;
+        UpdateStatusText = loc["Msg_CheckingUpdates"];
 
         try
         {
             var res = await AppServices.Current.AutoUpdate.CheckForUpdatesAsync();
             if (!res.IsSuccess)
             {
-                UpdateStatusText = res.Error ?? (pt ? "Falha ao verificar atualizações." : "Failed to check for updates.");
+                UpdateStatusText = res.Error ?? loc["Msg_UpdateCheckFailed"];
                 return;
             }
 
@@ -136,16 +148,12 @@ public sealed partial class SettingsViewModel : ObservableObject
             {
                 IsUpdateAvailable = true;
                 var sizeMb = res.AssetSizeBytes > 0 ? $" ({res.AssetSizeBytes / 1048576.0:F1} MB)" : "";
-                UpdateStatusText = pt
-                    ? $"Nova versão disponível: {res.TagName}{sizeMb}"
-                    : $"New version available: {res.TagName}{sizeMb}";
+                UpdateStatusText = loc.Format("Msg_UpdateReady", res.TagName, sizeMb);
                 UpdateReleaseNotes = res.ReleaseNotes;
             }
             else
             {
-                UpdateStatusText = pt
-                    ? $"Você já está na versão mais recente ({CurrentVersionText})."
-                    : $"You are already on the latest version ({CurrentVersionText}).";
+                UpdateStatusText = loc.Format("Msg_UpToDate", CurrentVersionText);
             }
         }
         finally
@@ -160,7 +168,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (IsStorePackaged || IsDownloadingUpdate || _latestUpdate is null) return;
         IsDownloadingUpdate = true;
         UpdateProgressPercent = 0;
-        bool pt = LocalizationService.Instance.Language == "pt-BR";
+        var loc = LocalizationService.Instance;
 
         try
         {
@@ -170,12 +178,12 @@ public sealed partial class SettingsViewModel : ObservableObject
                 double dlMb = p.BytesDownloaded / 1048576.0;
                 double totMb = p.TotalBytes / 1048576.0;
                 UpdateStatusText = p.TotalBytes > 0
-                    ? (pt ? $"Baixando {dlMb:F1} / {totMb:F1} MB ({p.Percent:F0}%)..." : $"Downloading {dlMb:F1} / {totMb:F1} MB ({p.Percent:F0}%)...")
-                    : (pt ? $"Baixando {dlMb:F1} MB..." : $"Downloading {dlMb:F1} MB...");
+                    ? loc.Format("Msg_UpdateDownloadingPct", $"{dlMb:F1}", $"{totMb:F1}", $"{p.Percent:F0}")
+                    : loc.Format("Msg_UpdateDownloading", $"{dlMb:F1}");
             });
 
             var exePath = await AppServices.Current.AutoUpdate.DownloadAndVerifyUpdateAsync(_latestUpdate, progress);
-            UpdateStatusText = pt ? "SHA-256 verificado! Aplicando atualização e reiniciando..." : "SHA-256 verified! Applying update and restarting...";
+            UpdateStatusText = loc["Msg_UpdateApplying"];
 
             if (AutoUpdateService.LaunchSelfUpdaterAndPrepareExit(exePath, out var err))
             {

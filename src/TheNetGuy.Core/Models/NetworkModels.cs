@@ -8,7 +8,7 @@ namespace TheNetGuy.Core.Models;
 
 public sealed class AppSettings
 {
-    public string Language { get; set; } = "pt-BR"; // "pt-BR" or "en"
+    public string Language { get; set; } = string.Empty; // Empty = auto-detect Windows UI language (fallback: "en")
     public string Theme { get; set; } = "Dark";     // "Dark", "Light", "System"
     public bool MinimizeToTray { get; set; } = true;
     public bool AutoCheckUpdates { get; set; } = true;

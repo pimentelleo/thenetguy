@@ -169,7 +169,7 @@ foreach ($arch in $Architectures) {
     $priConfigPath = Join-Path $OutputDir "priconfig-$archLower.xml"
     $priOutPath = Join-Path $stageDir "resources.pri"
     Write-Host "--- Generating resources.pri ($archLower) ---"
-    & $makePri createconfig /cf $priConfigPath /dq pt-BR_en-US /pv 10.0.0 /o
+    & $makePri createconfig /cf $priConfigPath /dq en-US /pv 10.0.0 /o
     if ($LASTEXITCODE -ne 0) {
         throw "makepri createconfig failed for $archLower with exit code $LASTEXITCODE."
     }

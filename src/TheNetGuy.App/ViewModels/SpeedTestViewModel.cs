@@ -180,8 +180,8 @@ public sealed partial class SpeedTestViewModel : ObservableObject, ITargetReceiv
     {
         if (IsDiscoveringPeers) return;
         IsDiscoveringPeers = true;
-        bool pt = LocalizationService.Instance.Language == "pt-BR";
-        DiscoveryStatusText = pt ? "Procurando instâncias do TheNetGuy na rede local..." : "Searching for TheNetGuy peers on LAN...";
+        var loc = LocalizationService.Instance;
+        DiscoveryStatusText = loc["Msg_LanSearchingPeers"];
 
         try
         {
@@ -191,18 +191,14 @@ public sealed partial class SpeedTestViewModel : ObservableObject, ITargetReceiv
 
             if (peers.Count > 0)
             {
-                DiscoveryStatusText = pt
-                    ? $"{peers.Count} peer(s) encontrado(s) — clique para selecionar:"
-                    : $"Found {peers.Count} peer(s) — click to select:";
+                DiscoveryStatusText = loc.Format("Msg_LanPeersFound", peers.Count);
 
                 if (string.IsNullOrWhiteSpace(PeerHost))
                     SelectPeer(peers[0]);
             }
             else
             {
-                DiscoveryStatusText = pt
-                    ? "Nenhum servidor encontrado automaticamente. Ative o modo Servidor no outro PC ou digite o IP."
-                    : "No peers found automatically. Start Server mode on the other PC or enter its IP.";
+                DiscoveryStatusText = loc["Msg_LanNoPeersFound"];
             }
         }
         catch (Exception ex)
@@ -331,9 +327,7 @@ public sealed partial class SpeedTestViewModel : ObservableObject, ITargetReceiv
 
         if (IsLanMode && string.IsNullOrWhiteSpace(PeerHost))
         {
-            ServerSummary = LocalizationService.Instance.Language == "pt-BR"
-                ? "Informe o IP da outra máquina (ou clique em Procurar Peers)."
-                : "Enter the target PC's IP address (or click Find Peers).";
+            ServerSummary = LocalizationService.Instance["Msg_LanEnterTargetIp"];
             return;
         }
 

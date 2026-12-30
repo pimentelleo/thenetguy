@@ -499,4 +499,40 @@ public sealed class CoreServicesTests
         Assert.False(PackageIdentityNative.TryGetCurrentPackageFullName(out var fullName));
         Assert.Null(fullName);
     }
+
+    [Fact]
+    public void LocalizationCatalog_EmbedsAll14LanguagesWithCompleteKeysAndValidCultureDetection()
+    {
+        Assert.Equal(14, LocalizationCatalog.SupportedLanguages.Count);
+        var enDict = LocalizationCatalog.GetDictionary("en");
+        Assert.True(enDict.Count >= 140, $"Expected >=140 keys in en.json, got {enDict.Count}");
+
+        foreach (var lang in LocalizationCatalog.SupportedLanguages)
+        {
+            var dict = LocalizationCatalog.GetDictionary(lang.Code);
+            foreach (var (key, enVal) in enDict)
+            {
+                Assert.True(dict.TryGetValue(key, out var val), $"Locale '{lang.Code}' is missing key '{key}'.");
+                Assert.False(string.IsNullOrWhiteSpace(val), $"Locale '{lang.Code}' has empty value for key '{key}'.");
+
+                for (int p = 0; p < 3; p++)
+                {
+                    var token = "{" + p + "}";
+                    Assert.Equal(enVal.Contains(token), val.Contains(token));
+                }
+            }
+        }
+
+        Assert.Equal("pt-BR", LocalizationCatalog.NormalizeLanguage("pt-PT"));
+        Assert.Equal("es", LocalizationCatalog.NormalizeLanguage("es-MX"));
+        Assert.Equal("zh-Hant", LocalizationCatalog.NormalizeLanguage("zh-TW"));
+        Assert.Equal("zh-Hant", LocalizationCatalog.NormalizeLanguage("zh-HK"));
+        Assert.Equal("zh-Hans", LocalizationCatalog.NormalizeLanguage("zh-CN"));
+        Assert.Equal("fr", LocalizationCatalog.NormalizeLanguage("fr-CA"));
+        Assert.Equal("de", LocalizationCatalog.NormalizeLanguage("de-AT"));
+        Assert.Equal("ja", LocalizationCatalog.NormalizeLanguage("ja-JP"));
+        Assert.Equal("ko", LocalizationCatalog.NormalizeLanguage("ko-KR"));
+        Assert.Equal("en", LocalizationCatalog.NormalizeLanguage("sv-SE"));
+        Assert.Contains(LocalizationCatalog.SupportedLanguages, l => l.Code == LocalizationCatalog.NormalizeLanguage(""));
+    }
 }

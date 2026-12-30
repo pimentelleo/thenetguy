@@ -62,7 +62,7 @@ public partial class App : Application
             var okViews = win.VerifyAllViews();
             var comboSummary = await win.VerifyMtrAndPingAsync();
             LocalizationService.Instance.ToggleLanguage();
-            LocalizationService.Instance.ToggleLanguage();
+            LocalizationService.Instance.Language = LocalizationCatalog.NormalizeLanguage(AppServices.Current.Settings.Language);
             ApplyAppTheme("Light");
             ApplyAppTheme(AppServices.Current.Settings.Theme);
 
@@ -94,18 +94,27 @@ public partial class App : Application
             win.Show();
 
             var issues = new List<string>();
+            LocalizationService.Instance.Language = "en";
+            issues.AddRange(win.RunLayoutAudit(null).Select(x => $"[1320 en] {x}"));
+
             LocalizationService.Instance.Language = "pt-BR";
             issues.AddRange(win.RunLayoutAudit(screenshotDir).Select(x => $"[1320 pt-BR] {x}"));
 
-            LocalizationService.Instance.Language = "en";
-            issues.AddRange(win.RunLayoutAudit(null).Select(x => $"[1320 en] {x}"));
+            LocalizationService.Instance.Language = "de";
+            issues.AddRange(win.RunLayoutAudit(null).Select(x => $"[1320 de] {x}"));
+
+            LocalizationService.Instance.Language = "ja";
+            issues.AddRange(win.RunLayoutAudit(null).Select(x => $"[1320 ja] {x}"));
 
             win.Width = 960;
             win.Height = 620;
             LocalizationService.Instance.Language = "pt-BR";
             issues.AddRange(win.RunLayoutAudit(null).Select(x => $"[960 pt-BR] {x}"));
 
-            LocalizationService.Instance.Language = AppServices.Current.Settings.Language;
+            LocalizationService.Instance.Language = "de";
+            issues.AddRange(win.RunLayoutAudit(null).Select(x => $"[960 de] {x}"));
+
+            LocalizationService.Instance.Language = LocalizationCatalog.NormalizeLanguage(AppServices.Current.Settings.Language);
 
             var lines = new List<string> { $"ISSUES: {issues.Count}" };
             lines.AddRange(issues);

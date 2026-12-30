@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\oui.txt.gz" LogicalName="TheNetGuy.Core.Resources.oui.txt.gz" />
+    <EmbeddedResource Include="Locales\*.json" LogicalName="TheNetGuy.Core.Locales.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

@@ -164,6 +164,15 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    public void SetLanguage(string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code)) return;
+        LocalizationService.Instance.Language = code;
+        AppServices.Current.Settings.Language = LocalizationService.Instance.Language;
+        AppServices.Current.SaveSettings();
+    }
+
+    [RelayCommand]
     private void ToggleTheme()
     {
         IsDarkTheme = !IsDarkTheme;
@@ -225,14 +234,10 @@ public sealed partial class MainViewModel : ObservableObject
             if (res.IsSuccess && res.IsUpdateAvailable)
             {
                 _availableUpdate = res;
-                bool pt = LocalizationService.Instance.Language == "pt-BR";
+                var loc = LocalizationService.Instance;
                 var sizeMb = res.AssetSizeBytes > 0 ? $" ({res.AssetSizeBytes / 1048576.0:F1} MB)" : "";
-                UpdateBannerTitle = pt
-                    ? $"Nova versão disponível: {res.TagName}{sizeMb}"
-                    : $"New version available: {res.TagName}{sizeMb}";
-                UpdateBannerDetail = pt
-                    ? $"Versão atual: v{res.CurrentVersion} — clique para baixar, validar SHA-256 e reiniciar automaticamente."
-                    : $"Current version: v{res.CurrentVersion} — click to download, verify SHA-256, and restart automatically.";
+                UpdateBannerTitle = loc.Format("Msg_UpdateAvailableTitle", res.TagName, sizeMb);
+                UpdateBannerDetail = loc.Format("Msg_UpdateAvailableDetail", res.CurrentVersion);
                 IsUpdateBannerVisible = true;
             }
         }
@@ -246,7 +251,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsDownloadingUpdate = true;
         UpdateDownloadPercent = 0;
         _updateDownloadCts = new CancellationTokenSource();
-        bool pt = LocalizationService.Instance.Language == "pt-BR";
+        var loc = LocalizationService.Instance;
 
         try
         {
@@ -256,12 +261,12 @@ public sealed partial class MainViewModel : ObservableObject
                 double dlMb = p.BytesDownloaded / 1048576.0;
                 double totMb = p.TotalBytes / 1048576.0;
                 UpdateBannerDetail = p.TotalBytes > 0
-                    ? (pt ? $"Baixando atualização: {dlMb:F1} / {totMb:F1} MB ({p.Percent:F0}%)..." : $"Downloading update: {dlMb:F1} / {totMb:F1} MB ({p.Percent:F0}%)...")
-                    : (pt ? $"Baixando atualização: {dlMb:F1} MB..." : $"Downloading update: {dlMb:F1} MB...");
+                    ? loc.Format("Msg_UpdateDownloadingPct", $"{dlMb:F1}", $"{totMb:F1}", $"{p.Percent:F0}")
+                    : loc.Format("Msg_UpdateDownloading", $"{dlMb:F1}");
             });
 
             var exePath = await AppServices.Current.AutoUpdate.DownloadAndVerifyUpdateAsync(_availableUpdate, progress, _updateDownloadCts.Token);
-            UpdateBannerDetail = pt ? "SHA-256 verificado! Aplicando atualização e reiniciando..." : "SHA-256 verified! Applying update and restarting...";
+            UpdateBannerDetail = loc["Msg_UpdateApplying"];
 
             if (AutoUpdateService.LaunchSelfUpdaterAndPrepareExit(exePath, out var err))
             {
@@ -274,7 +279,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            UpdateBannerDetail = pt ? "Download cancelado." : "Download cancelled.";
+            UpdateBannerDetail = loc["Msg_UpdateCancelled"];
         }
         catch (Exception ex)
         {

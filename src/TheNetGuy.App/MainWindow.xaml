@@ -28,11 +28,11 @@
                 </ui:TitleBar.Icon>
                 <ui:TitleBar.TrailingContent>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
-                        <ui:Button Command="{Binding ToggleLanguageCommand}"
+                        <ui:Button Click="LanguageButton_Click"
                                    Appearance="Transparent"
                                    Padding="8,4"
                                    Margin="0,0,4,0"
-                                   ToolTip="Português / English">
+                                   ToolTip="{Binding [Lbl_Language], Source={x:Static svc:LocalizationService.Instance}}">
                             <StackPanel Orientation="Horizontal">
                                 <ui:SymbolIcon Symbol="Translate24" FontSize="15" Margin="0,0,5,0" />
                                 <TextBlock Text="{Binding LanguageToggleLabel, Source={x:Static svc:LocalizationService.Instance}}"
