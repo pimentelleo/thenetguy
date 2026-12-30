@@ -47,6 +47,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _updateReleaseNotes = string.Empty;
     private UpdateCheckResult? _latestUpdate;
 
+    public bool IsStorePackaged => AppServices.Current.IsStorePackaged;
+    public bool ShowGitHubUpdater => !IsStorePackaged;
+
     public SettingsViewModel()
     {
         var s = AppServices.Current.Settings;
@@ -84,7 +87,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         foreach (var fav in AppServices.Current.Storage.LoadFavorites())
             Favorites.Add(fav);
 
-        _aboutInfo = $"TheNetGuy v{ver} (.NET 10 WPF Fluent UI)  •  Embedded IEEE OUI Vendor DB: {AppServices.Current.Oui.EntryCount:N0} entries  •  Data folder: {AppServices.Current.Storage.BaseDirectory}";
+        var channelLabel = IsStorePackaged ? "Microsoft Store (MSIX)" : "Portable";
+        _aboutInfo = $"TheNetGuy v{ver} ({channelLabel} • .NET 10 WPF Fluent UI)  •  Embedded IEEE OUI Vendor DB: {AppServices.Current.Oui.EntryCount:N0} entries  •  Data folder: {AppServices.Current.Storage.BaseDirectory}";
     }
 
     partial void OnSelectedLanguageChanged(string value)
@@ -111,7 +115,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task CheckForUpdatesAsync()
     {
-        if (IsCheckingUpdates || IsDownloadingUpdate) return;
+        if (IsStorePackaged || IsCheckingUpdates || IsDownloadingUpdate) return;
         IsCheckingUpdates = true;
         IsUpdateAvailable = false;
         UpdateReleaseNotes = string.Empty;
@@ -153,7 +157,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task DownloadAndInstallUpdateAsync()
     {
-        if (IsDownloadingUpdate || _latestUpdate is null) return;
+        if (IsStorePackaged || IsDownloadingUpdate || _latestUpdate is null) return;
         IsDownloadingUpdate = true;
         UpdateProgressPercent = 0;
         bool pt = LocalizationService.Instance.Language == "pt-BR";
@@ -200,6 +204,9 @@ public sealed partial class SettingsViewModel : ObservableObject
             : $"https://github.com/{AutoUpdateService.DefaultOwner}/{AutoUpdateService.DefaultRepo}/releases";
         AppServices.OpenUrlInBrowser(url);
     }
+
+    [RelayCommand]
+    private void OpenPrivacyPolicy() => AppServices.OpenUrlInBrowser(AppServices.PrivacyPolicyUrl);
 
     private void SaveMenuVisibility()
     {

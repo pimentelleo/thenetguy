@@ -215,7 +215,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public async Task CheckForUpdatesQuietlyAsync()
     {
-        if (!AppServices.Current.Settings.AutoCheckUpdates)
+        if (AppServices.Current.IsStorePackaged || !AppServices.Current.Settings.AutoCheckUpdates)
             return;
 
         try
@@ -242,7 +242,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task InstallAvailableUpdateAsync()
     {
-        if (IsDownloadingUpdate || _availableUpdate is null) return;
+        if (AppServices.Current.IsStorePackaged || IsDownloadingUpdate || _availableUpdate is null) return;
         IsDownloadingUpdate = true;
         UpdateDownloadPercent = 0;
         _updateDownloadCts = new CancellationTokenSource();

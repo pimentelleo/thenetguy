@@ -14,7 +14,8 @@ public partial class App : Application
         base.OnStartup(e);
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
-        AutoUpdateService.CleanupOldUpdateBackup();
+        if (!AppServices.Current.IsStorePackaged)
+            AutoUpdateService.CleanupOldUpdateBackup();
 
         var settings = AppServices.Current.Settings;
         LocalizationService.Instance.Language = settings.Language;
@@ -40,7 +41,8 @@ public partial class App : Application
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;
         mainWindow.Show();
-        mainWindow.StartBackgroundUpdateCheck();
+        if (!AppServices.Current.IsStorePackaged)
+            mainWindow.StartBackgroundUpdateCheck();
     }
 
     private async void RunSelfCheck()

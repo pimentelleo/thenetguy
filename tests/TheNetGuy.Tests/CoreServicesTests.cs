@@ -488,4 +488,15 @@ public sealed class CoreServicesTests
             if (Directory.Exists(tmpDir)) Directory.Delete(tmpDir, recursive: true);
         }
     }
+
+    [Fact]
+    public void PackageIdentity_EvaluatesWin32StatusCodesAndDetectsUnpackagedTestHost()
+    {
+        Assert.True(PackageIdentityNative.EvaluatePackagedStatus(PackageIdentityNative.ERROR_SUCCESS));
+        Assert.True(PackageIdentityNative.EvaluatePackagedStatus(PackageIdentityNative.ERROR_INSUFFICIENT_BUFFER));
+        Assert.False(PackageIdentityNative.EvaluatePackagedStatus(PackageIdentityNative.APPMODEL_ERROR_NO_PACKAGE));
+        Assert.False(PackageIdentityNative.IsRunningAsPackagedMsix());
+        Assert.False(PackageIdentityNative.TryGetCurrentPackageFullName(out var fullName));
+        Assert.Null(fullName);
+    }
 }

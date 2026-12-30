@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using TheNetGuy.Core.Interop;
 using TheNetGuy.Core.Models;
 using TheNetGuy.Core.Services;
 
@@ -9,6 +10,10 @@ public sealed record ToolNavigationRequest(string ToolKey, string? Target = null
 public sealed class AppServices
 {
     public static AppServices Current { get; } = new();
+
+    public const string PrivacyPolicyUrl = "https://github.com/pimentelleo/thenetguy/blob/main/PRIVACY.md";
+
+    public bool IsStorePackaged { get; }
 
     public StorageService Storage { get; }
     public OuiLookupService Oui { get; }
@@ -42,6 +47,7 @@ public sealed class AppServices
 
     private AppServices()
     {
+        IsStorePackaged = PackageIdentityNative.IsRunningAsPackagedMsix();
         Storage = new StorageService();
         Oui = new OuiLookupService();
         NetworkInfo = new NetworkInfoService(Oui);

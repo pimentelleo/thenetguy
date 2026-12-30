@@ -1,0 +1,77 @@
+name: Build Microsoft Store MSIX Bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional version override (e.g. 1.3.0 — defaults to TheNetGuy.App.csproj)"
+        required: false
+        type: string
+      identity_name:
+        description: "Optional Partner Center Package/Identity/Name override"
+        required: false
+        type: string
+      publisher:
+        description: "Optional Partner Center Package/Identity/Publisher override (CN=...)"
+        required: false
+        type: string
+      display_name:
+        description: "Optional Partner Center DisplayName override"
+        required: false
+        type: string
+      publisher_display_name:
+        description: "Optional Partner Center PublisherDisplayName override"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-msixbundle:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore & Test
+        run: |
+          dotnet restore TheNetGuy.slnx
+          dotnet test TheNetGuy.slnx -c Release --verbosity normal
+
+      - name: Build x64 + ARM64 MSIX Bundle
+        shell: powershell
+        run: |
+          $argsList = @()
+          if (-not [string]::IsNullOrWhiteSpace("${{ inputs.version }}")) {
+            $argsList += @("-Version", "${{ inputs.version }}")
+          }
+          if (-not [string]::IsNullOrWhiteSpace("${{ inputs.identity_name }}")) {
+            $argsList += @("-IdentityName", "${{ inputs.identity_name }}")
+          }
+          if (-not [string]::IsNullOrWhiteSpace("${{ inputs.publisher }}")) {
+            $argsList += @("-Publisher", "${{ inputs.publisher }}")
+          }
+          if (-not [string]::IsNullOrWhiteSpace("${{ inputs.display_name }}")) {
+            $argsList += @("-DisplayName", "${{ inputs.display_name }}")
+          }
+          if (-not [string]::IsNullOrWhiteSpace("${{ inputs.publisher_display_name }}")) {
+            $argsList += @("-PublisherDisplayName", "${{ inputs.publisher_display_name }}")
+          }
+
+          & packaging\msix\Build-Msix.ps1 @argsList
+
+      - name: Upload Store Package Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TheNetGuy-MSIX-Store-Bundle
+          path: |
+            artifacts/msix/*.msixbundle
+            artifacts/msix/SHA256SUMS.txt
+          retention-days: 30
